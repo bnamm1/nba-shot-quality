@@ -21,64 +21,28 @@ Usage:
 
 from __future__ import annotations
 
-import ast
-import contextlib
-import io
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier
-from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 import spoe_analysis as base
+from model_b import five_folds, lightgbm_params, load_season, make_model, out_of_fold
 
 REPO = Path(__file__).resolve().parent
-NOTEBOOK = REPO / "NBA_Shot_Quality_Modeling_XGB_CatBoost_NO_PRIOR.ipynb"
 OUT = REPO / "same_season_spoe" / "gap_test.json"
-SETUP_CELLS = (1, 3, 6, 10)  # imports, load, features, split + preprocessing
 MIN_SHOTS = 100
 
 
-def paper_setup() -> dict:
-    """Run the paper notebook's own setup cells, so features match exactly."""
-    cells = json.loads(NOTEBOOK.read_text())["cells"]
-    ns: dict = {"display": lambda *a, **k: None}
-    with contextlib.redirect_stdout(io.StringIO()):
-        for i in SETUP_CELLS:
-            exec("".join(cells[i]["source"]), ns)
-    assert len(ns["num_features"]) == 63 and len(ns["cat_features"]) == 7
-    return ns
-
-
-def make_model(pre, params) -> Pipeline:
-    return Pipeline([("pre", clone(pre)), ("clf", LGBMClassifier(**params))])
-
-
-def out_of_fold(X, y, pre, params, folds) -> np.ndarray:
-    p = np.full(len(X), np.nan)
-    for tr, te in folds:
-        model = make_model(pre, params).fit(X.iloc[tr], y.iloc[tr])
-        p[te] = model.predict_proba(X.iloc[te])[:, 1]
-    return p
-
-
 def main() -> None:
-    ns = paper_setup()
+    ns = load_season()
     df, X, y = ns["df"], ns["X"], ns["y"]
-    tuned = pd.read_csv(REPO / "model_results_no_prior.csv").set_index("model")
-    params = {**ast.literal_eval(tuned.loc["lightgbm", "best_params"]),
-              "random_state": 42, "n_jobs": -1, "verbose": -1}
-    folds = list(StratifiedKFold(5, shuffle=True, random_state=42).split(X, y))
+    params = lightgbm_params()
+    folds = five_folds(X, y)
 
     paper = make_model(ns["preprocess_dense"], params).fit(ns["X_train"], ns["y_train"])
     p = {"paper": paper.predict_proba(X)[:, 1],
