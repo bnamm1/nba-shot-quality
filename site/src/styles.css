@@ -9,8 +9,9 @@
   --on-ink: #ffffff; --link: #1b55bb;
   --band: rgba(28, 37, 41, .08); --shadow: 0 6px 20px rgba(28, 37, 41, .2);
   --nav: #1c2529; --on-nav: #fbfdfd;
-  --display: "Permanent Marker", "Marker Felt", cursive;
-  --note: "Kalam", "Comic Sans MS", cursive;
+  /* Gaegu supplies the Korean letters that the English handwriting fonts don't have. */
+  --display: "Permanent Marker", "Gaegu", "Marker Felt", cursive;
+  --note: "Kalam", "Gaegu", "Comic Sans MS", cursive;
   --text: "Nunito Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Uneven corners make a straight border look drawn by hand. */
   --drawn: 225px 14px 235px 16px / 16px 235px 14px 225px;
@@ -49,6 +50,11 @@ a { color: var(--link); text-underline-offset: 3px; }
 .nav-links { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .nav-links a { padding: 12px 10px; color: inherit; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .nav-links a:hover { text-decoration: underline; }
+.lang {
+  flex: none; min-height: 40px; padding: 6px 16px; color: inherit; background: transparent; border: 2px solid currentColor;
+  border-radius: 999px; font: 700 15px/1.2 var(--text); white-space: nowrap; cursor: pointer;
+}
+.lang:hover { background: var(--on-nav); color: var(--nav); }
 section {
   margin-top: 32px; padding: clamp(24px, 4vw, 52px); background: var(--board);
   border: 12px solid var(--frame); border-bottom-width: 24px; border-radius: 10px;
@@ -239,7 +245,11 @@ thead th { position: sticky; top: 0; background: var(--board); }
 }
 @media (max-width: 560px) {
   .wrap { padding-inline: 8px; }
-  .nav-in { gap: 12px; padding-inline: 16px; }
+  /* Links get their own row, so the language button is always in view. */
+  html { scroll-padding-top: 116px; }
+  .nav-in { flex-wrap: wrap; gap: 0 12px; padding: 8px 16px 0; }
+  .nav-links { order: 1; width: calc(100% + 20px); margin-inline: -10px; }
+  .lang { margin-left: auto; }
   footer.wrap { padding-inline: 16px; }
   section { margin-top: 14px; padding: 24px 14px; border-width: 6px; border-bottom-width: 14px; }
   /* Drop the side borders so charts get the full width of the board. */
@@ -260,5 +270,37 @@ thead th { position: sticky; top: 0; background: var(--board); }
   .compare td:first-child { overflow-wrap: anywhere; }
   .compare th.num { white-space: normal; }
   .compare th.num .sort { flex-wrap: wrap; justify-content: flex-end; gap: 2px 5px; font-size: 12px; text-align: right; }
+}
+/* Korean: larger text, more space between lines, and breaks only between words. The main text
+   uses fonts already on the visitor's device, so the page stays fast. */
+html:lang(ko) {
+  --text: "Nunito Sans Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  /* Korean handwriting is harder to read when it's small, so only main headings and short court
+     labels use it. Card titles, notes and team names use the clear text face. */
+  --hand: "Kalam", "Gaegu", cursive;
+  --note: var(--text);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+html:lang(ko) :is(.block-title, .kicker, .picker h2, .zone text, .stat-value, .worth strong) { font-family: var(--hand); }
+html:lang(ko) body { font-size: 18.4px; line-height: 1.7; }
+html:lang(ko) :is(.lede, .answer) { font-size: 20px; line-height: 1.7; }
+html:lang(ko) :is(.sub, .facts dt, .stat-label, .bar-label, .steps li, .methods .card, .filters label, .chips button, .worth span, .warning) { font-size: 16.5px; line-height: 1.6; }
+html:lang(ko) :is(.note, .legend, .method-tag, .examples span, .facts dd span, .tooltip, table, .table-view, footer) { font-size: 15.5px; line-height: 1.6; }
+html:lang(ko) .stats.tight .stat-label { font-size: 14.5px; }
+html:lang(ko) .source { font-size: 13px; }
+html:lang(ko) :is(.tick, .axis-label) { font-size: 13px; }
+/* Gaegu looks smaller than the English handwriting fonts at the same size. */
+html:lang(ko) h1 { font-size: clamp(42px, 5.6vw, 72px); line-height: 1.15; }
+html:lang(ko) :is(h2:not(.picker h2)) { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.2; }
+html:lang(ko) .block-title { font-size: 35px; }
+html:lang(ko) .picker h2 { font-size: 29px; line-height: 1.25; }
+html:lang(ko) .kicker { font-size: 24px; }
+html:lang(ko) :is(.card h3, .methods h4, .facts dd) { font-size: 22px; line-height: 1.4; }
+html:lang(ko) :is(.questions a, .steps strong, .limits strong, .margin-note) { font-size: 19px; line-height: 1.55; }
+html:lang(ko) :is(.examples strong, .mini-charts h4) { font-size: 17.5px; line-height: 1.4; }
+html:lang(ko) .zone text { font-size: 24px; }
+@media (max-width: 560px) {
+  html:lang(ko) .compare table { font-size: 14.5px; }
+  html:lang(ko) .compare th.num .sort { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

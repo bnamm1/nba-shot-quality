@@ -54,10 +54,29 @@ python site/scripts/export_data.py    # checks everything, then writes site/publ
 Keep these labels when adding results, so the paper's numbers and later work don't
 get mixed up.
 
-Some reference text is written by hand in `site/src/components/`, including the 68%
-accuracy from a 2019 study, the 7.05 million events and the number of inputs.
-Update it when the methods change. Adding a season also means updating the season
-settings in the scripts and any season named in the text.
+Some reference text is written by hand, including the 68% accuracy from a 2019
+study, the 7.05 million events and the number of inputs. Most of it is in
+`src/i18n/`; input counts are also in `src/components/Paper.tsx`. Update it when
+the methods change. Adding a season also means updating the season settings in the
+scripts and any season named in the text.
+
+## English and Korean
+
+All the site's text is in `src/i18n/`: English in `en.tsx` and Korean in `ko.tsx`.
+To change the text, **update both files**. The build fails if a required piece of
+Korean text is missing, but it can't tell when a translation is out of date or
+unclear. Have a Korean speaker review any changes.
+
+- `?lang=ko` or `?lang=en` in the address opens the site in that language. Otherwise,
+  it uses the visitor's last choice, then their browser's language.
+- Numbers that come from the data are passed into the text, so both languages match.
+- Player names stay in English so they match the search box. Korean team names are
+  in `ko.tsx`.
+- In Korean, only main headings, short labels on the court and a few key numbers use
+  handwriting. Everything else uses a clear font, which is easier to read when it's small.
+- The Korean font loads only in Korean. Keep the `@fontsource/gaegu/700.css` import in
+  `src/i18n/index.tsx`: it's split into small files, so visitors don't have to
+  download the whole font.
 
 ## Where things are
 
@@ -65,6 +84,7 @@ settings in the scripts and any season named in the text.
 |---|---|
 | `scripts/export_data.py` | Turns results into the site's JSON and checks them |
 | `src/data.ts` | Data types, loading and number formatting |
+| `src/i18n/` | English and Korean text, and the language button |
 | `src/components/charts.tsx` | Reusable charts |
 | `src/components/` | One file for each main section, plus shared pieces |
 | `src/styles.css` | Colors, type and layout, in light and dark mode |

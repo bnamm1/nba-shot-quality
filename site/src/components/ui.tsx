@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
+import { useText } from '../i18n'
 
 /** Says which analysis a result comes from, so the two are never mixed up. */
 export function Source({ kind }: { kind: 'paper' | 'updated' | 'league' }) {
-  const text = { paper: 'Submitted paper', updated: 'Updated analysis', league: 'League averages' }[kind]
-  return <span className={`source ${kind}`}>{text}</span>
+  return <span className={`source ${kind}`}>{useText().source[kind]}</span>
 }
 
 export function Section(p: { id: string; kicker: string; title: string; answer: ReactNode; children: ReactNode }) {

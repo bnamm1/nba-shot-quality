@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react'
 import type { Dataset, PlayerSeason } from '../data'
 import { pct, plain, seasonLabel, signed } from '../data'
+import { useText } from '../i18n'
 import { RangeChart, Scatter, TableView } from './charts'
 import type { Tone } from './charts'
 import { Card, Legend, Section, Stat } from './ui'
 
 const per100 = (r: PlayerSeason, v: number) => (v / r.shots) * 100
 const tone = (r: PlayerSeason): Tone => (r.sig > 0 ? 'above' : r.sig < 0 ? 'below' : 'neutral')
-const verdict = (r: PlayerSeason) =>
-  r.sig > 0 ? 'Above average' : r.sig < 0 ? 'Below average' : 'Can’t tell from average'
 
 export function Luck({ data }: { data: Dataset }) {
+  const text = useText()
+  const t = text.luck
+  const verdict = (r: PlayerSeason) => (r.sig > 0 ? t.above : r.sig < 0 ? t.below : t.unclear)
   const { site, rows, names } = data
   const caution = site.updated.method.caution_before
+  const minShots = site.updated.method.min_shots
   const seasons = useMemo(() => [...new Set(rows.map((r) => r.season))].sort((a, b) => b - a), [rows])
   const [season, setSeason] = useState(seasons[0])
   const [player, setPlayer] = useState(() => Math.max(names.indexOf('Nikola Jokić'), 0))
@@ -32,9 +35,9 @@ export function Luck({ data }: { data: Dataset }) {
   }, [inSeason])
   const band = (n: number) => (1.96 * spread * 100) / Math.sqrt(n)
 
-  const choose = (text: string) => {
-    setQuery(text)
-    const i = names.findIndex((n) => plain(n) === plain(text))
+  const choose = (value: string) => {
+    setQuery(value)
+    const i = names.findIndex((n) => plain(n) === plain(value))
     if (i >= 0) setPlayer(i)
   }
   // Enter accepts a partial name and picks the match with the most recent season, then most shots.
@@ -51,7 +54,7 @@ export function Luck({ data }: { data: Dataset }) {
 
   const all = site.updated.all
   const shown = recent ? site.updated.from_2017 : all
-  const t = shown.tiers[tier]
+  const link = shown.tiers[tier]
   const maxShots = Math.ceil((Math.max(...inSeason.map((r) => r.shots)) + 20) / 200) * 200
   const limit = Math.ceil(Math.max(...inSeason.map((r) => Math.abs(per100(r, r.spoe)))) / 10) * 10
   const yTicks = Array.from({ length: limit / 10 + 1 }, (_, i) => -limit + i * 20)
@@ -59,48 +62,42 @@ export function Luck({ data }: { data: Dataset }) {
   const low = Math.floor(Math.min(0, ...career.map((r) => per100(r, r.lo))) / 20) * 20
   const high = Math.ceil(Math.max(20, ...career.map((r) => per100(r, r.hi))) / 20) * 20
   const careerTicks = Array.from({ length: (high - low) / 20 + 1 }, (_, i) => low + i * 20)
+  const range = (r: PlayerSeason) => t.to(signed(r.lo, 0), signed(r.hi, 0))
 
   return (
-    <Section id="luck" kicker="Question 2" title="Is beating expectations skill or luck?"
-      answer={<>It’s both. About {pct(all.reliability)} of the differences between players is lasting skill. But
-        one season usually isn’t enough to tell: {pct(all.not_distinguishable / all.n_player_seasons)} of
-        player-seasons can’t be told apart from average.</>}>
-      <p className="aside">
-        <strong>SPOE</strong> (Shooting Performance Over Expectation) is a player’s points from shots minus the
-        points an average shooter would be expected to score on the same shots. Free throws don’t count.
-      </p>
+    <Section id="luck" kicker={text.kicker(2)} title={text.questions[1]}
+      answer={t.answer(pct(all.reliability), pct(all.not_distinguishable / all.n_player_seasons))}>
+      <p className="aside">{t.spoe}</p>
 
       <div className="filters">
-        <label>Season
+        <label>{t.season}
           <select value={season} onChange={(e) => setSeason(Number(e.target.value))}>
             {seasons.map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
           </select>
         </label>
-        <label>Find a player
-          <input list="player-names" value={query} autoComplete="off" placeholder="Start typing a name"
+        <label>{t.findPlayer}
+          <input list="player-names" value={query} autoComplete="off" placeholder={t.typeName}
+            aria-describedby={t.namesNote ? 'names-note' : undefined}
             onChange={(e) => choose(e.target.value)} onFocus={(e) => e.target.select()}
             onKeyDown={(e) => { if (e.key === 'Enter') acceptPartial() }}
             onBlur={() => setQuery(names[player])} />
         </label>
         <datalist id="player-names">{[...names].sort((a, b) => a.localeCompare(b)).map((n) => <option key={n} value={n} />)}</datalist>
+        {t.namesNote && <p id="names-note" className="note">{t.namesNote}</p>}
       </div>
-      {season < caution && (
-        <p className="warning"><strong>Use with caution.</strong> Before {seasonLabel(caution)}, some shot labels
-          seem to depend on whether the shot went in, so these results are less reliable.</p>
-      )}
+      {season < caution && <p className="warning">{t.caution(seasonLabel(caution))}</p>}
 
-      <Card title={`Who stood out from luck in ${seasonLabel(season)}?`} source="updated"
-        sub={`Each dot is a player with at least ${site.updated.method.min_shots} shots. The shaded area is roughly where luck alone could put an average shooter. It narrows as shots add up. Choose a dot to see that player’s seasons.`}>
+      <Card title={t.field.title(seasonLabel(season))} source="updated" sub={t.field.sub(minShots)}>
         <Legend items={[
-          { tone: 'above', text: `Above average (${inSeason.filter((r) => r.sig > 0).length})` },
-          { tone: 'neutral', text: `Can’t tell (${inSeason.filter((r) => r.sig === 0).length})` },
-          { tone: 'below', text: `Below average (${inSeason.filter((r) => r.sig < 0).length})` },
+          { tone: 'above', text: t.field.count(t.above, inSeason.filter((r) => r.sig > 0).length) },
+          { tone: 'neutral', text: t.field.count(t.unclearShort, inSeason.filter((r) => r.sig === 0).length) },
+          { tone: 'below', text: t.field.count(t.below, inSeason.filter((r) => r.sig < 0).length) },
         ]} />
         <Scatter x={[60, maxShots]} y={[-limit, limit]}
           xTicks={Array.from({ length: Math.floor(maxShots / 400) }, (_, i) => (i + 1) * 400)} yTicks={yTicks}
           fx={(v) => v.toLocaleString()} fy={(v) => signed(v, 0)}
-          xLabel="Shots taken" yLabel="Points over expected per 100 shots"
-          ariaLabel={`Shots taken against SPOE per 100 shots for ${inSeason.length} players.`}
+          xLabel={t.field.x} yLabel={t.field.y}
+          ariaLabel={t.field.chart(inSeason.length)}
           selected={String(player)} labelled={top} onSelect={(id) => pick(Number(id))}
           under={(sx, sy) => {
             const xs = Array.from({ length: 60 }, (_, i) => 100 + ((maxShots - 100) * i) / 59)
@@ -114,16 +111,16 @@ export function Luck({ data }: { data: Dataset }) {
           }}
           points={inSeason.map((r) => ({
             id: String(r.player), x: r.shots, y: per100(r, r.spoe), tone: tone(r), label: r.name,
-            value: `${signed(r.spoe)} points`,
-            lines: [r.name, `95% range: ${signed(r.lo, 0)} to ${signed(r.hi, 0)}`, `${r.shots.toLocaleString()} shots`, verdict(r)],
+            value: t.field.points(signed(r.spoe)),
+            lines: [r.name, t.field.range(signed(r.lo, 0), signed(r.hi, 0)), t.field.shots(r.shots.toLocaleString()), verdict(r)],
           }))} />
-        <p className="note">Colors use each player’s own 95% range, so a few dots near the edge may not match the shaded area.</p>
-        <TableView summary={`See all ${inSeason.length} players`}>
+        <p className="note">{t.field.note}</p>
+        <TableView summary={t.field.all(inSeason.length)}>
           <table>
-            <thead><tr><th>Player</th><th className="num">Shots</th><th className="num">SPOE</th><th className="num">95% range</th><th>Result</th></tr></thead>
+            <thead><tr><th>{t.head.player}</th><th className="num">{t.head.shots}</th><th className="num">{t.head.spoe}</th><th className="num">{t.head.range}</th><th>{t.head.result}</th></tr></thead>
             <tbody>{[...inSeason].sort((a, b) => b.spoe - a.spoe).map((r) => (
               <tr key={r.player}><td>{r.name}</td><td className="num">{r.shots.toLocaleString()}</td><td className="num">{signed(r.spoe)}</td>
-                <td className="num">{signed(r.lo, 0)} to {signed(r.hi, 0)}</td><td>{verdict(r)}</td></tr>
+                <td className="num">{range(r)}</td><td>{verdict(r)}</td></tr>
             ))}</tbody>
           </table>
         </TableView>
@@ -132,58 +129,57 @@ export function Luck({ data }: { data: Dataset }) {
       <div className="grid-2">
         <Card title={names[player]} source="updated"
           sub={current
-            ? `${seasonLabel(season)}: ${signed(current.spoe)} points on ${current.shots.toLocaleString()} shots. ${verdict(current)}.`
-            : `No ${seasonLabel(season)} result: fewer than ${site.updated.method.min_shots} shots that season.`}>
+            ? t.career.current(seasonLabel(season), signed(current.spoe), current.shots.toLocaleString(), verdict(current))
+            : t.career.none(seasonLabel(season), minShots)}>
           <Legend items={[
-            { tone: 'above', text: 'Above average' }, { tone: 'neutral', text: 'Can’t tell' }, { tone: 'below', text: 'Below average' },
+            { tone: 'above', text: t.above }, { tone: 'neutral', text: t.unclearShort }, { tone: 'below', text: t.below },
           ]} />
-          <RangeChart y={[low, high]} yTicks={careerTicks} fy={(v) => signed(v, 0)} yLabel="SPOE per 100 shots, with 95% range"
-            ariaLabel={`${names[player]}: SPOE per 100 shots by season`}
+          <RangeChart y={[low, high]} yTicks={careerTicks} fy={(v) => signed(v, 0)} yLabel={t.career.y}
+            ariaLabel={t.career.chart(names[player])}
             points={career.map((r) => ({
               key: String(r.season), label: `’${String(r.season + 1).slice(-2)}`, y: per100(r, r.spoe),
               lo: per100(r, r.lo), hi: per100(r, r.hi), tone: tone(r), emphasis: r.season === season,
-              value: `${signed(per100(r, r.spoe))} per 100 shots`,
-              lines: [`${signed(r.spoe)} total on ${r.shots.toLocaleString()} shots`, verdict(r)],
+              value: t.career.per100(signed(per100(r, r.spoe))),
+              lines: [t.career.total(signed(r.spoe), r.shots.toLocaleString()), verdict(r)],
             }))} />
-          {career.some((r) => r.season < caution) && <p className="note">Labels show the year each season ended. Use caution through ’{String(caution).slice(-2)}.</p>}
-          <TableView summary="See every season">
+          {career.some((r) => r.season < caution) && <p className="note">{t.career.note(String(caution).slice(-2))}</p>}
+          <TableView summary={t.career.all}>
             <table>
-              <thead><tr><th>Season</th><th className="num">Shots</th><th className="num">SPOE</th><th className="num">95% range</th></tr></thead>
+              <thead><tr><th>{t.season}</th><th className="num">{t.head.shots}</th><th className="num">{t.head.spoe}</th><th className="num">{t.head.range}</th></tr></thead>
               <tbody>{career.map((r) => (
-                <tr key={r.season}><td>{seasonLabel(r.season)}{r.season < caution && ' (caution)'}</td><td className="num">{r.shots.toLocaleString()}</td>
-                  <td className="num">{signed(r.spoe)}</td><td className="num">{signed(r.lo, 0)} to {signed(r.hi, 0)}</td></tr>
+                <tr key={r.season}><td>{seasonLabel(r.season)}{r.season < caution && t.cautionTag}</td><td className="num">{r.shots.toLocaleString()}</td>
+                  <td className="num">{signed(r.spoe)}</td><td className="num">{range(r)}</td></tr>
               ))}</tbody>
             </table>
           </TableView>
         </Card>
 
-        <Card title="More shots reveal more skill" source="updated"
-          sub="This tracks how closely a player’s SPOE matches from one season to the next: 0 means no link, and 1 means a perfect link.">
+        <Card title={t.link.title} source="updated" sub={t.link.sub}>
           <div className="filters inner">
-            <label className="slider">At least {t.min_shots} shots in both seasons
+            <label className="slider">{t.link.slider(link.min_shots)}
               <input type="range" min={0} max={shown.tiers.length - 1} step={1} value={tier}
-                aria-valuetext={`At least ${t.min_shots} shots`} onChange={(e) => setTier(Number(e.target.value))} />
+                aria-valuetext={t.link.sliderValue(link.min_shots)} onChange={(e) => setTier(Number(e.target.value))} />
             </label>
             <label className="check">
               <input type="checkbox" checked={recent} onChange={(e) => setRecent(e.target.checked)} />
-              Only {seasonLabel(caution)} onward
+              {t.link.recent(seasonLabel(caution))}
             </label>
           </div>
           <div className="stats tight">
-            <Stat label="Year-to-year link (r)" value={t.r.toFixed(2)} />
-            <Stat label="Season pairs" value={t.n_pairs.toLocaleString()} />
-            <Stat label="Lasting skill (100+ shots)" value={pct(shown.reliability)} />
+            <Stat label={t.link.r} value={link.r.toFixed(2)} />
+            <Stat label={t.link.pairs} value={link.n_pairs.toLocaleString()} />
+            <Stat label={t.link.skill} value={pct(shown.reliability)} />
           </div>
-          <RangeChart height={230} y={[0, 1]} yTicks={[0, 0.5, 1]} fy={(v) => v.toFixed(1)} yLabel="Year-to-year link (r), with 95% range"
-            ariaLabel="Year-to-year link by minimum number of shots"
+          <RangeChart height={230} y={[0, 1]} yTicks={[0, 0.5, 1]} fy={(v) => v.toFixed(1)} yLabel={t.link.y}
+            ariaLabel={t.link.chart}
             points={shown.tiers.map((x, i) => ({
               key: String(x.min_shots), label: `${x.min_shots}+`, y: x.r, lo: x.ci_lo, hi: x.ci_hi, tone: 'main' as const,
               emphasis: i === tier, value: `r = ${x.r.toFixed(3)}`,
-              lines: [`95% range: ${x.ci_lo.toFixed(2)} to ${x.ci_hi.toFixed(2)}`, `${x.n_pairs.toLocaleString()} season pairs`],
+              lines: [t.field.range(x.ci_lo.toFixed(2), x.ci_hi.toFixed(2)), t.link.nPairs(x.n_pairs.toLocaleString())],
             }))} />
-          <TableView summary="See the numbers">
+          <TableView summary={text.seeNumbers}>
             <table>
-              <thead><tr><th className="num">Min. shots</th><th className="num">r</th><th className="num">95% range</th><th className="num">Pairs</th></tr></thead>
+              <thead><tr><th className="num">{t.link.head.min}</th><th className="num">r</th><th className="num">{t.head.range}</th><th className="num">{t.link.head.pairs}</th></tr></thead>
               <tbody>{shown.tiers.map((x) => (
                 <tr key={x.min_shots}><td className="num">{x.min_shots}</td><td className="num">{x.r.toFixed(3)}</td>
                   <td className="num">{x.ci_lo.toFixed(2)}–{x.ci_hi.toFixed(2)}</td><td className="num">{x.n_pairs.toLocaleString()}</td></tr>
