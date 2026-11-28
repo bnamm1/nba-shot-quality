@@ -1,4 +1,5 @@
-export interface Zone { key: string; name: string; value: number; fg: number; pps: number; share: number }
+export type ZoneKey = 'rim' | 'short' | 'long2' | 'corner3' | 'above3'
+export interface Zone { key: ZoneKey; name: string; value: number; fg: number; pps: number; share: number }
 
 export interface Team {
   code: string; name: string
@@ -35,7 +36,7 @@ export interface SiteData {
     from_2017: LuckSummary
   }
   paperLuck: { n: number; reliability: number; notDistinguishable: number; tiers: { min: number; r: number }[] }
-  gap: { n_players: number; steps: { key: string; mean_abs_change: number }[]; total_mean_abs_change: number }
+  gap: { n_players: number; steps: { key: 'overlap' | 'inputs' | 'seasons'; mean_abs_change: number }[]; total_mean_abs_change: number }
   labelDrift: { season: string; share: number; fg: number }[]
 }
 
@@ -94,9 +95,3 @@ export function signed(v: number, digits = 1): string {
 }
 
 export const pct = (v: number, digits = 0) => `${(v * 100).toFixed(digits)}%`
-
-export function ordinal(n: number): string {
-  const tens = n % 100
-  if (tens >= 11 && tens <= 13) return `${n}th`
-  return n + (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
-}

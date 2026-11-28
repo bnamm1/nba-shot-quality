@@ -1,8 +1,13 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
+import { useText } from '../i18n'
 
 export type Tone = 'above' | 'below' | 'neutral' | 'main'
 type Scale = (v: number) => number
+
+/** Rough text width. Korean letters are about twice as wide as English ones. */
+export const textWidth = (text: string, latin: number, korean: number) =>
+  [...text].reduce((w, c) => w + (/[가-힣]/.test(c) ? korean : latin), 0)
 
 const linear = (d: [number, number], r: [number, number]): Scale => (v) =>
   r[0] + ((v - d[0]) / (d[1] - d[0])) * (r[1] - r[0])
@@ -80,6 +85,7 @@ export function Scatter(p: {
   onSelect?: (id: string) => void
   under?: (sx: Scale, sy: Scale) => ReactNode
 }) {
+  const t = useText()
   const [ref, width] = useWidth<HTMLDivElement>()
   const [active, setActive] = useState<string | null>(null)
   const clip = useId()
@@ -122,7 +128,7 @@ export function Scatter(p: {
   for (const id of named) {
     const q = byId.get(id)
     if (!q) continue
-    const w = q.label.length * 7.6
+    const w = textWidth(q.label, 7.6, 14)
     const flip = sx(q.x) + 11 + w > box.right
     const x = sx(q.x) + (flip ? -11 : 11)
     const [x0, x1] = flip ? [x - w, x] : [x, x + w]
@@ -139,7 +145,7 @@ export function Scatter(p: {
       {width > 0 && (
         <svg
           width={width} height={H} role="group" tabIndex={0}
-          aria-label={`${p.ariaLabel} Use the arrow keys to move between points${p.onSelect ? ' and Enter to select one' : ''}.`}
+          aria-label={`${p.ariaLabel} ${t.chartKeys(Boolean(p.onSelect))}`}
           onPointerMove={(e) => setActive(nearest(e))}
           onPointerLeave={() => setActive(null)}
           onPointerUp={(e) => { const id = nearest(e); if (id) p.onSelect?.(id) }}

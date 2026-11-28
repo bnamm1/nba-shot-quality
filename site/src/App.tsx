@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react'
 import { SITE } from './config'
 import type { Dataset } from './data'
 import { loadData } from './data'
+import { LanguageButton, useText } from './i18n'
 import { Luck } from './components/Luck'
 import { Model } from './components/Model'
 import { Overview } from './components/Overview'
 import { Paper } from './components/Paper'
 import { Winning } from './components/Winning'
 
-const NAV = [['model', 'The model'], ['luck', 'Skill or luck'], ['winning', 'Winning'], ['paper', 'Inside the paper'], ['limits', 'Limits']]
+const NAV = ['model', 'luck', 'winning', 'paper', 'limits'] as const
 
 export function App() {
+  const t = useText()
   const [data, setData] = useState<Dataset | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -25,16 +27,17 @@ export function App() {
 
   return (
     <>
-      <a className="skip" href="#main">Skip to content</a>
-      <nav className="nav" aria-label="Sections">
+      <a className="skip" href="#main">{t.nav.skip}</a>
+      <nav className="nav" aria-label={t.nav.label}>
         <div className="nav-in">
-          <a className="brand" href="#top">Shot Quality</a>
-          <div className="nav-links">{NAV.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</div>
+          <a className="brand" href="#top">{t.nav.brand}</a>
+          <div className="nav-links">{NAV.map((id) => <a key={id} href={`#${id}`}>{t.nav[id]}</a>)}</div>
+          <LanguageButton />
         </div>
       </nav>
       <main id="main">
-        {error && <p className="warning" role="alert">The results didn’t load. {error}. Try refreshing the page.</p>}
-        {!data && !error && <p className="loading" role="status">Loading results…</p>}
+        {error && <p className="warning" role="alert">{t.loadError(error)}</p>}
+        {!data && !error && <p className="loading" role="status">{t.loading}</p>}
         {data && (
           <div className="wrap">
             <Overview site={data.site} />
@@ -44,15 +47,11 @@ export function App() {
             <Paper data={data} />
             <section id="limits" aria-labelledby="limits-title">
               <header className="section-head">
-                <p className="kicker">Limits</p>
-                <h2 id="limits-title">What this can’t tell you</h2>
+                <p className="kicker">{t.limits.kicker}</p>
+                <h2 id="limits-title">{t.limits.title}</h2>
               </header>
               <ul className="limits">
-                <li><strong>Where defenders were.</strong> Public data doesn’t include it for every season, so the model estimates how contested each shot was. Some of what looks like skill may be shot difficulty the model can’t see.</li>
-                <li><strong>The exact shot clock.</strong> It’s estimated from play-by-play data. It doesn’t account for the delay before the ball is inbounded, so very early shots are undercounted.</li>
-                <li><strong>Free throws.</strong> They aren’t included, so the results miss some of the value of drawing fouls.</li>
-                <li><strong>Why something happened.</strong> Injuries, fatigue and lineups aren’t included. These patterns don’t prove what caused a result.</li>
-                <li><strong>All of the uncertainty.</strong> The 95% ranges assume each shot is independent and the model’s estimates are right, so the true uncertainty may be larger.</li>
+                {t.limits.items.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}
               </ul>
             </section>
           </div>
@@ -60,11 +59,11 @@ export function App() {
       </main>
       <footer className="wrap">
         <p>
-          {SITE.author && <>By {SITE.author}. </>}
-          Play-by-play data: <a href="https://github.com/shufinskiy/nba_data">shufinskiy/nba_data</a>.
-          {SITE.repoUrl && <> Code: <a href={SITE.repoUrl}>project repository</a>.</>}
+          {SITE.author && t.footer.by(SITE.author)}
+          {t.footer.data} <a href="https://github.com/shufinskiy/nba_data">shufinskiy/nba_data</a>.
+          {SITE.repoUrl && <> {t.footer.code} <a href={SITE.repoUrl}>{t.footer.repo}</a>.</>}
         </p>
-        <p>Independent research. Not affiliated with or endorsed by the NBA.</p>
+        <p>{t.footer.disclaimer}</p>
       </footer>
     </>
   )

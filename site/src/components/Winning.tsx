@@ -1,99 +1,88 @@
 import { useState } from 'react'
 import type { SiteData } from '../data'
-import { ordinal, pct, signed } from '../data'
+import { pct, signed } from '../data'
+import { useText } from '../i18n'
 import { Scatter, TableView } from './charts'
 import { Card, Section } from './ui'
 
-// Each reason is checked against the data in site/scripts/export_data.py.
-const EXAMPLES: [string, string][] = [
-  ['TOR', 'Biggest gap'],
-  ['ORL', 'Defense-driven'],
-  ['PHX', 'Best shooting vs. expected'],
-  ['LAL', 'Most wins above expected'],
-  ['OKC', 'Close match'],
-]
+// Each example's reason is checked against the data in site/scripts/export_data.py.
+const EXAMPLES = ['TOR', 'ORL', 'PHX', 'LAL', 'OKC'] as const
 
 const WINS = [10, 20, 30, 40, 50, 60, 70]
-const place = (rank: number, word: string) => (rank === 1 ? word[0].toUpperCase() + word.slice(1) : `${ordinal(rank)} ${word}`)
-const points = (v: number) => `${signed(v, 0)} points`
 
 export function Winning({ site }: { site: SiteData }) {
+  const all = useText()
+  const t = all.winning
   const [code, setCode] = useState('TOR')
-  const { teams, teamFit } = site
-  const t = teams.find((x) => x.code === code) ?? teams[0]
-  const gap = t.wins - t.expWins
+  const { teamFit } = site
+  const teams = site.teams.map((x) => ({ ...x, name: all.teamName(x.code, x.name) }))
+  const team = teams.find((x) => x.code === code) ?? teams[0]
+  const gap = team.wins - team.expWins
   const off = teams.map((x) => x.offPps)
   const def = teams.map((x) => x.defPps)
   const lo = Math.floor((Math.min(...off, ...def) - 0.005) * 50) / 50
   const hi = Math.ceil((Math.max(...off, ...def) + 0.005) * 50) / 50
   const ticks = Array.from({ length: Math.round((hi - lo) / 0.04) + 1 }, (_, i) => lo + i * 0.04).filter((v) => v <= hi + 1e-9)
+  const points = (v: number) => t.detail.points(signed(v, 0))
 
   return (
-    <Section id="winning" kicker="Question 3" title="How much does shot quality explain winning?"
-      answer={<>In 2024–25, expected wins based on both teams’ shots accounted for about {pct(teamFit.r2)} of the
-        differences in teams’ win totals. The estimate missed by {teamFit.mae} wins on average, so it isn’t a prediction.</>}>
+    <Section id="winning" kicker={all.kicker(3)} title={all.questions[2]} answer={t.answer(pct(teamFit.r2), teamFit.mae)}>
       <div className="filters">
-        <label>Team
-          <select value={t.code} onChange={(e) => setCode(e.target.value)}>
+        <label>{t.team}
+          <select value={team.code} onChange={(e) => setCode(e.target.value)}>
             {[...teams].sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
           </select>
         </label>
       </div>
       <div className="examples" role="group" aria-labelledby="examples-label">
-        <p id="examples-label">Examples to try</p>
+        <p id="examples-label">{t.examplesLabel}</p>
         <div className="chips">
-          {EXAMPLES.map(([c, why]) => (
-            <button key={c} type="button" aria-pressed={c === t.code} onClick={() => setCode(c)}>
+          {EXAMPLES.map((c) => (
+            <button key={c} type="button" aria-pressed={c === team.code} onClick={() => setCode(c)}>
               <strong>{teams.find((x) => x.code === c)?.name}</strong>
-              <span>{why}</span>
+              <span>{t.examples[c]}</span>
             </button>
           ))}
         </div>
       </div>
 
       <div className="grid-2">
-        <Card title="Expected wins vs. actual wins" source="paper"
-          sub="Teams above the line won more than their shots and their opponents’ shots suggested. Choose a dot to select a team.">
+        <Card title={t.wins.title} source="paper" sub={t.wins.sub}>
           <Scatter x={[10, 72]} y={[10, 72]} xTicks={WINS} yTicks={WINS}
-            xLabel="Expected wins from shot quality" yLabel="Actual wins"
-            ariaLabel="Expected wins against actual wins for 30 teams." selected={t.code} onSelect={setCode}
+            xLabel={t.wins.x} yLabel={t.wins.y}
+            ariaLabel={t.wins.chart} selected={team.code} onSelect={setCode}
             under={(sx, sy) => <line className="reference" x1={sx(10)} y1={sy(10)} x2={sx(72)} y2={sy(72)} />}
             points={teams.map((x) => ({
-              id: x.code, x: x.expWins, y: x.wins, tone: x.code === t.code ? 'main' as const : 'neutral' as const, label: x.name,
-              value: `${x.wins} wins`, lines: [x.name, `${x.expWins.toFixed(1)} expected`],
+              id: x.code, x: x.expWins, y: x.wins, tone: x.code === team.code ? 'main' as const : 'neutral' as const, label: x.name,
+              value: t.wins.wins(x.wins), lines: [x.name, t.wins.expected(x.expWins.toFixed(1))],
             }))} />
         </Card>
-        <Card title="Offense and defense, separated" source="paper"
-          sub="Expected points per shot. Teams farther right take better shots. Teams lower down allow worse ones, which is good defense.">
+        <Card title={t.sides.title} source="paper" sub={t.sides.sub}>
           <Scatter x={[lo, hi]} y={[lo, hi]} xTicks={ticks} yTicks={ticks}
             fx={(v) => v.toFixed(2)} fy={(v) => v.toFixed(2)}
-            xLabel="Own shots: expected points per shot" yLabel="Opponents’ shots: expected points per shot"
-            ariaLabel="Expected points per shot, created against allowed, for 30 teams." selected={t.code} onSelect={setCode}
+            xLabel={t.sides.x} yLabel={t.sides.y}
+            ariaLabel={t.sides.chart} selected={team.code} onSelect={setCode}
             points={teams.map((x) => ({
-              id: x.code, x: x.offPps, y: x.defPps, tone: x.code === t.code ? 'main' as const : 'neutral' as const, label: x.name,
-              value: x.name, lines: [`Created: ${x.offPps.toFixed(3)} (${ordinal(x.offPpsRank)})`, `Allowed: ${x.defPps.toFixed(3)} (${ordinal(x.defPpsRank)})`],
+              id: x.code, x: x.offPps, y: x.defPps, tone: x.code === team.code ? 'main' as const : 'neutral' as const, label: x.name,
+              value: x.name,
+              lines: [t.sides.created(x.offPps.toFixed(3), t.rank(x.offPpsRank)), t.sides.allowed(x.defPps.toFixed(3), t.rank(x.defPpsRank))],
             }))} />
         </Card>
       </div>
 
-      <Card title={`${t.name}: ${t.expWins.toFixed(1)} expected wins, ${t.wins} actual`} source="paper"
-        sub={Math.abs(gap) < 1 ? 'Expected and actual wins were within one win.'
-          : `Won ${Math.abs(gap).toFixed(1)} ${gap > 0 ? 'more' : 'fewer'} than expected.`}>
+      <Card title={t.detail.title(team.name, team.expWins.toFixed(1), team.wins)} source="paper"
+        sub={Math.abs(gap) < 1 ? t.detail.close : t.detail.gap(Math.abs(gap).toFixed(1), gap > 0)}>
         <dl className="facts">
-          <div><dt>Expected points scored</dt><dd>{place(t.offTotalRank, 'most')}<span>{ordinal(t.offPpsRank)} per shot</span></dd></div>
-          <div><dt>Expected points allowed</dt><dd>{place(t.defTotalRank, 'fewest')}<span>{ordinal(t.defPpsRank)} per shot</span></dd></div>
-          <div><dt>Its shooting vs. expected</dt><dd>{points(t.ownSpoe)}<span>{t.ownSpoe >= 0 ? 'helped' : 'hurt'} the team</span></dd></div>
-          <div><dt>Opponents’ shooting vs. expected</dt><dd>{points(t.oppSpoe)}<span>{t.oppSpoe > 0 ? 'hurt' : 'helped'} the team</span></dd></div>
+          <div><dt>{t.detail.scored}</dt><dd>{t.detail.most(team.offTotalRank)}<span>{t.detail.perShot(team.offPpsRank)}</span></dd></div>
+          <div><dt>{t.detail.allowed}</dt><dd>{t.detail.fewest(team.defTotalRank)}<span>{t.detail.perShot(team.defPpsRank)}</span></dd></div>
+          <div><dt>{t.detail.own}</dt><dd>{points(team.ownSpoe)}<span>{team.ownSpoe >= 0 ? t.detail.helped : t.detail.hurt}</span></dd></div>
+          <div><dt>{t.detail.opponents}</dt><dd>{points(team.oppSpoe)}<span>{team.oppSpoe > 0 ? t.detail.hurt : t.detail.helped}</span></dd></div>
         </dl>
-        <p className="note">
-          Season totals also depend on how many shots each side takes. A gap in wins isn’t just “shooting luck”:
-          it can also reflect opponents’ shooting, free throws (not in this model) and when points were scored.
-          All team numbers come from the paper’s main model.
-        </p>
-        <TableView summary="See all 30 teams">
+        <p className="note">{t.detail.note}</p>
+        <TableView summary={t.detail.all}>
           <table>
-            <thead><tr><th>Team</th><th className="num">Expected wins</th><th className="num">Actual</th><th className="num">Field-goal-only wins</th>
-              <th className="num">Created / shot</th><th className="num">Allowed / shot</th><th className="num">Own SPOE</th><th className="num">Opp. SPOE</th></tr></thead>
+            <thead><tr><th>{t.team}</th><th className="num">{t.head.expected}</th><th className="num">{t.head.actual}</th><th className="num">{t.head.fg}</th>
+              <th className="num">{t.head.created}</th><th className="num">{t.head.allowed}</th><th className="num">{t.head.own}</th><th className="num">{t.head.opp}</th></tr></thead>
             <tbody>{teams.map((x) => (
               <tr key={x.code}><td>{x.name}</td><td className="num">{x.expWins.toFixed(1)}</td><td className="num">{x.wins}</td><td className="num">{x.fgWins.toFixed(1)}</td>
                 <td className="num">{x.offPps.toFixed(3)}</td><td className="num">{x.defPps.toFixed(3)}</td>
