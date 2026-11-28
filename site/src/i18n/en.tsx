@@ -44,8 +44,9 @@ export const en = {
     pick: 'Draw up a shot',
     perShot: 'points per shot',
     worth: (value: number, made: string) => `${value} points × ${made} made`,
-    note: 'Actual 2024–25 averages. The model goes further, using details such as shot type, timing and the opponent’s past defense to estimate each shot’s chance of going in.',
+    note: (season: string) => `Actual ${season} averages. The model goes further, using details such as shot type, timing and the opponent’s past defense to estimate each shot’s chance of going in.`,
     heaves: ' Long heaves count here too.',
+    heavesOut: ' Shots from 36 feet or more in the last 3 seconds of a period are left out, because many misses are now recorded for the team instead of the player.',
   },
 
   model: {
@@ -75,6 +76,12 @@ export const en = {
       chart: 'Predicted chance against actual make rate in ten groups.',
       made: (v: string) => `${v} made`, predicted: (v: string) => `${v} predicted`,
       predictedHead: 'Predicted', actualHead: 'Actual',
+    },
+    fresh: {
+      title: 'It worked about as well on a new season',
+      sub: (before: string, after: string, shots: string) => `We rebuilt the paper’s model, which learned only from ${before} shots, then tested it on ${shots} shots from ${after}. It had never seen that season, and its results were about the same.`,
+      check: 'Check', shots: 'Shots tested', auc: 'AUC',
+      before: (season: string) => `${season}, shots set aside`, after: (season: string) => `${season}, all new`,
     },
     tracking: (low: string, high: string) => (
       <><strong>How does it compare with tracking data?</strong> One 2019 study that included defender distance
@@ -135,15 +142,30 @@ export const en = {
       nPairs: (n: string) => `${n} season pairs`,
       head: { min: 'Min. shots', pairs: 'Pairs' },
     },
+    carry: {
+      title: (season: string) => `Did it carry over to ${season}?`,
+      sub: (before: string, after: string, min: number, r: string, range: string) =>
+        `Often, yes. Among players with at least ${min} shots in both ${before} and ${after}, the link between seasons was r = ${r} (95% range: ${range}). Each column is a group of players based on their ${before} result. The rows show what happened next.`,
+      result: (season: string) => `${season} result`, players: 'Players in this group', returned: (season: string) => `Back in ${season}`,
+      positive: 'SPOE above 0',
+      note: (season: string, min: number) => `“Back” means at least ${min} shots in ${season}, and the last three rows count only those players. Players who shot poorly and played less may be missing, so this can’t show what would have happened for everyone. Some of the link may also come from shot difficulty the model can’t see.`,
+    },
   },
 
   winning: {
-    answer: (share: string, miss: number) =>
-      `In 2024–25, expected wins based on both teams’ shots accounted for about ${share} of the differences in teams’ win totals. The estimate missed by ${miss} wins on average, so it isn’t a prediction.`,
+    answer: (season: string, share: string, miss: number) =>
+      `In ${season}, expected wins based on both teams’ shots accounted for about ${share} of the differences in teams’ win totals. The estimate missed by ${miss} wins on average, so it isn’t a prediction.`,
+    fair: (v: { oldSeason: string; newSeason: string; paper: string; oldShare: string; newShare: string; oldMiss: string; newMiss: string }) => (
+      <><strong>Can you compare the two seasons?</strong> Only with the same method. The paper’s {v.paper} for {v.oldSeason} comes
+        from a model that had already seen most of the shots it scored. When every shot is scored by a model that hasn’t seen it,
+        expected wins explain about {v.oldShare} of the differences in {v.oldSeason} (off by {v.oldMiss} wins on average) and {v.newShare} in {v.newSeason} (off
+        by {v.newMiss}). With only 30 teams each season, that difference could be chance, so it doesn’t show that the model improved.</>
+    ),
     team: 'Team', examplesLabel: 'Examples to try',
     examples: {
-      TOR: 'Biggest gap', ORL: 'Defense-driven', PHX: 'Best shooting vs. expected',
-      LAL: 'Most wins above expected', OKC: 'Close match',
+      gap: 'Biggest gap', over: 'Most wins above expected', under: 'Most wins below expected',
+      shooting: 'Best shooting vs. expected', defense: 'Fewest expected points allowed',
+      defenseDriven: 'Defense-driven', close: 'Close match', closest: 'Closest match',
     },
     wins: {
       title: 'Expected wins vs. actual wins',
@@ -172,7 +194,10 @@ export const en = {
       own: 'Its shooting vs. expected', opponents: 'Opponents’ shooting vs. expected',
       points: (v: string) => `${v} points`,
       helped: 'helped the team', hurt: 'hurt the team',
-      note: 'Season totals also depend on how many shots each side takes. A gap in wins isn’t just “shooting luck”: it can also reflect opponents’ shooting, free throws (not in this model) and when points were scored. All team numbers come from the paper’s main model.',
+      note: (paper: boolean) =>
+        `Season totals also depend on how many shots each side takes. A gap in wins isn’t just “shooting luck”: it can also reflect opponents’ shooting, free throws (not in this model) and when points were scored. ${paper
+          ? 'All team numbers come from the paper’s main model.'
+          : 'These numbers are new and not in the paper. They use the same inputs and formula, but each shot is scored by a model that hasn’t seen it. Some long end-of-period shots are left out.'}`,
       all: 'See all 30 teams',
     },
     head: {

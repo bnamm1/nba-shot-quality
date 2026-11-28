@@ -23,32 +23,65 @@ relative paths, so it can be hosted from any folder.
 ## Update the numbers
 
 Use the Python environment from the main README. The analysis scripts need the
-enriched shot data from Git LFS. From the repo root, run:
+enriched shot data from Git LFS. `new_season_results.py` also needs the raw files for
+the paper's season and the newest one (see `raw_data/README.md`). From the repo root, run:
 
 ```bash
-python same_season_spoe.py            # ~6 min: same-season SPOE, all 12 seasons
-python spoe_gap_test.py               # ~2 min: why the SPOE methods disagree
+python same_season_spoe.py            # ~6 min: same-season SPOE, every season
+python spoe_gap_test.py               # ~2 min: why the paper's SPOE methods disagree
+python new_season_results.py          # ~3 min: model, team and player results for the newest season
 python site/scripts/export_data.py    # checks everything, then writes site/public/data/
 ```
 
 - If only the paper's results changed, the last command is enough. If the enriched
-  data, `spoe_analysis.py` or Model B changed, run all three.
-- The first two write only to `same_season_spoe/`. None of them change the paper's files.
+  data, `spoe_analysis.py` or Model B changed, run all four in order.
+- The first two write only to `same_season_spoe/`, and the third writes only to
+  `new_season/`. None of them change the paper's files.
 - Don't edit `site/public/data/*.json` by hand. Commit it with the results it came from.
 - The export stops if a check fails, such as a missing team, a split player, win
   totals that don't add up or a team example that's no longer true. Find out why
   before changing a check: some are tied to published numbers on purpose.
-- `spoe_gap_test.py` runs the Model B notebook's setup cells by position
-  (`SETUP_CELLS`). If cells are added or moved, update that list.
+- `model_b.py` runs the Model B notebook's setup cells by position. If cells are
+  added or moved, update the positions at the top of that file.
 - The export reads some numbers from the Model B notebook's saved output, so keep
   that output when you commit the notebook.
+
+## Add a season
+
+The paper's results always stay on 2013–14 through 2024–25. Newer seasons are
+labeled "Updated analysis." Seasons are named by their starting year, so 2026
+means 2026–27. Run these steps from the repo root:
+
+1. Download the new season's raw file (see `raw_data/README.md`). Make sure it has
+   all 1,230 games, 82 for each team. Also look for new shot labels, columns or event
+   types. 2025–26 added "Heave" events, explained in `seasons.py`.
+2. Make sure `team_defensive_stats.csv` includes the season before the new one. It
+   currently ends with 2024–25, and **this repo doesn't have a script to update it**.
+   Add 2025–26 before starting 2026–27.
+3. Process only the new season:
+   `python enrich_shots.py --seasons 2026 --out-dir enriched_data`
+4. Check the shot clock against NBA.com. Save the results outside
+   `shot_clock_validation/` so its summary doesn't change:
+   `python validate_shot_clock.py --seasons 2026 --out-dir /tmp/clock-2026`.
+   Downloaded data is still saved in `shot_clock_validation/cache/`.
+5. Change `LATEST_SEASON` in `seasons.py`. Don't change the `PAPER_` settings. Then
+   run `python update_player_names.py`.
+6. Run the four commands above. Results for earlier seasons shouldn't change, so
+   compare them with Git. If they're different, find out why before continuing.
+7. Review the new results and text in both languages. The export stops if the
+   results no longer support the text.
+
+The site shows team results and shot values only for the paper's season and the
+newest one. Adding 2026–27 would replace 2025–26 in those sections unless
+`new_season_results.py` and the export are changed to keep both. Player results
+include every season.
 
 ## Where the numbers come from
 
 | Label on the site | Source |
 |---|---|
 | Submitted paper | Model B results, team results and the published 12-season table |
-| Updated analysis | `same_season_spoe/`, created after the paper was submitted |
+| Updated analysis | `same_season_spoe/` and `new_season/`, created after the paper was submitted |
 | League averages | Actual 2024–25 shooting results, not model output |
 
 Keep these labels when adding results, so the paper's numbers and later work don't
@@ -57,8 +90,7 @@ get mixed up.
 Some reference text is written by hand, including the 68% accuracy from a 2019
 study, the 7.05 million events and the number of inputs. Most of it is in
 `src/i18n/`; input counts are also in `src/components/Paper.tsx`. Update it when
-the methods change. Adding a season also means updating the season settings in the
-scripts and any season named in the text.
+the methods change.
 
 ## English and Korean
 
