@@ -1,0 +1,73 @@
+# Shot quality site
+
+A static site that explains the project's results. It lives in this repo because
+its numbers come directly from the results files here, so one pull request can
+update the analysis, the data and the site together.
+
+There's no server or database. The site loads two JSON files and needs none of the
+Git LFS data to run or build.
+
+## Run it
+
+Requires Node 20.19+ or 22.12+. From the repo root:
+
+```bash
+npm --prefix site ci
+npm --prefix site run dev
+```
+
+Then open http://127.0.0.1:5178. `npm --prefix site run build` checks the types and
+writes the finished site to `site/dist/`, which isn't committed. The build uses
+relative paths, so it can be hosted from any folder.
+
+## Update the numbers
+
+Use the Python environment from the main README. The analysis scripts need the
+enriched shot data from Git LFS. From the repo root, run:
+
+```bash
+python same_season_spoe.py            # ~6 min: same-season SPOE, all 12 seasons
+python spoe_gap_test.py               # ~2 min: why the SPOE methods disagree
+python site/scripts/export_data.py    # checks everything, then writes site/public/data/
+```
+
+- If only the paper's results changed, the last command is enough. If the enriched
+  data, `spoe_analysis.py` or Model B changed, run all three.
+- The first two write only to `same_season_spoe/`. None of them change the paper's files.
+- Don't edit `site/public/data/*.json` by hand. Commit it with the results it came from.
+- The export stops if a check fails, such as a missing team, a split player, win
+  totals that don't add up or a team example that's no longer true. Find out why
+  before changing a check: some are tied to published numbers on purpose.
+- `spoe_gap_test.py` runs the Model B notebook's setup cells by position
+  (`SETUP_CELLS`). If cells are added or moved, update that list.
+- The export reads some numbers from the Model B notebook's saved output, so keep
+  that output when you commit the notebook.
+
+## Where the numbers come from
+
+| Label on the site | Source |
+|---|---|
+| Submitted paper | Model B results, team results and the published 12-season table |
+| Updated analysis | `same_season_spoe/`, created after the paper was submitted |
+| League averages | Actual 2024–25 shooting results, not model output |
+
+Keep these labels when adding results, so the paper's numbers and later work don't
+get mixed up.
+
+Some reference text is written by hand in `site/src/components/`, including the 68%
+accuracy from a 2019 study, the 7.05 million events and the number of inputs.
+Update it when the methods change. Adding a season also means updating the season
+settings in the scripts and any season named in the text.
+
+## Where things are
+
+| Path | What it does |
+|---|---|
+| `scripts/export_data.py` | Turns results into the site's JSON and checks them |
+| `src/data.ts` | Data types, loading and number formatting |
+| `src/components/charts.tsx` | Reusable charts |
+| `src/components/` | One file for each main section, plus shared pieces |
+| `src/styles.css` | Colors, type and layout, in light and dark mode |
+| `src/config.ts` | Optional author name and repository link |
+
+`index.html` asks search engines not to list the site. Remove that line at launch.

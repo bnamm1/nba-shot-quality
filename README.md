@@ -208,6 +208,9 @@ Labels: `≥ 2` = likely_contested, `1` = borderline, `≤ 0` = likely_open.
 
 | File | Purpose |
 |---|---|
+| [`site/`](site/README.md) | Interactive site that explains the results, with steps for updating its data |
+| [`same_season_spoe.py`](same_season_spoe.py) | Scores each season against its own average. Added after the paper; writes only to `same_season_spoe/` |
+| [`spoe_gap_test.py`](spoe_gap_test.py) | Measures why the paper's 2024–25 SPOE and the 12-season table differ |
 | [`NBA_Shot_Quality_Rolling_Temporal_Validation.ipynb`](NBA_Shot_Quality_Rolling_Temporal_Validation.ipynb), [`rerun_rolling_validation.py`](rerun_rolling_validation.py) | Expanding-window validation (train on all prior seasons, test on the next) |
 | [`NBA_Shot_Quality_Year_to_Year_Validation.ipynb`](NBA_Shot_Quality_Year_to_Year_Validation.ipynb), [`..._NO_PRIOR_KEEP_TEAM.ipynb`](NBA_Shot_Quality_Year_to_Year_Validation_NO_PRIOR_KEEP_TEAM.ipynb) | Year-to-year validation for Models A and C |
 | [`NBA_Shot_Quality_Temporal_Validation_2023_2024.ipynb`](NBA_Shot_Quality_Temporal_Validation_2023_2024.ipynb) | Train on 2023–24, test on 2024–25 |
