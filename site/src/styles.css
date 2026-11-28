@@ -204,6 +204,8 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--grid); }
 th { color: var(--ink-2); font-weight: 700; vertical-align: bottom; }
 thead th { position: sticky; top: 0; background: var(--board); }
+.fit { margin-top: 14px; }
+.fit th.num { white-space: normal; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sort { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
 .sort:hover { color: var(--ink); text-decoration: underline; }
@@ -262,6 +264,9 @@ thead th { position: sticky; top: 0; background: var(--board); }
   .filters label, select, input:not([type]), input[type="search"] { width: 100%; }
   .margin-note { padding: 16px 20px; font-size: 18px; }
   th, td { padding-inline: 7px; }
+  .fit table { table-layout: fixed; font-size: 14.5px; }
+  .fit th:first-child { width: 37%; }
+  .fit th, .fit td { padding-inline: 4px; }
   /* Fit all three SPOE columns on a phone. Shots stays in the player chart's table. */
   .compare th:nth-child(2), .compare td:nth-child(2) { display: none; }
   .compare table { table-layout: fixed; font-size: 14px; }

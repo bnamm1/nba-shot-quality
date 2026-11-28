@@ -210,6 +210,8 @@ Labels: `≥ 2` = likely_contested, `1` = borderline, `≤ 0` = likely_open.
 |---|---|
 | [`site/`](site/README.md) | Interactive site that explains the results, with steps for updating its data |
 | [`same_season_spoe.py`](same_season_spoe.py) | Scores each season against its own average. Added after the paper; writes only to `same_season_spoe/` |
+| [`new_season_results.py`](new_season_results.py) | Tests the paper's model on the newest season (2025–26) and calculates its team and player results. Added after the paper; writes only to `new_season/` |
+| [`seasons.py`](seasons.py), [`model_b.py`](model_b.py), [`update_player_names.py`](update_player_names.py) | Season settings, shared Model B code and player names for the analyses added after the paper |
 | [`spoe_gap_test.py`](spoe_gap_test.py) | Measures why the paper's 2024–25 SPOE and the 12-season table differ |
 | [`NBA_Shot_Quality_Rolling_Temporal_Validation.ipynb`](NBA_Shot_Quality_Rolling_Temporal_Validation.ipynb), [`rerun_rolling_validation.py`](rerun_rolling_validation.py) | Expanding-window validation (train on all prior seasons, test on the next) |
 | [`NBA_Shot_Quality_Year_to_Year_Validation.ipynb`](NBA_Shot_Quality_Year_to_Year_Validation.ipynb), [`..._NO_PRIOR_KEEP_TEAM.ipynb`](NBA_Shot_Quality_Year_to_Year_Validation_NO_PRIOR_KEEP_TEAM.ipynb) | Year-to-year validation for Models A and C |
