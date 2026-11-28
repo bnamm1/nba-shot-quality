@@ -1,0 +1,19 @@
+{
+  "season": "2024-25",
+  "n_players": 410,
+  "steps": [
+    {
+      "key": "overlap",
+      "mean_abs_change": 1.0667992825695747
+    },
+    {
+      "key": "inputs",
+      "mean_abs_change": 1.71728950497576
+    },
+    {
+      "key": "seasons",
+      "mean_abs_change": 9.475348967132438
+    }
+  ],
+  "total_mean_abs_change": 9.484529478579084
+}
