@@ -152,5 +152,4 @@ On any other branch, it builds the site but doesn't publish it. In the repo's
 The site is published at https://bnamm1.github.io/nba-shot-quality/. To undo a bad
 update, revert it on `main`, which publishes the earlier version.
 
-`index.html` asks search engines not to list the site. Remove that line when people
-should be able to find it through search. It doesn't make the site private.
+Search engines can list the site.
