@@ -4,7 +4,7 @@ A static site that explains the project's results. It lives in this repo because
 its numbers come directly from the results files here, so one pull request can
 update the analysis, the data and the site together.
 
-There's no server or database. The site loads two JSON files and needs none of the
+There's no server or database. The site loads three JSON files and needs none of the
 Git LFS data to run or build.
 
 ## Run it
@@ -31,6 +31,17 @@ python same_season_spoe.py            # ~6 min: same-season SPOE, every season
 python spoe_gap_test.py               # ~2 min: why the paper's SPOE methods disagree
 python new_season_results.py          # ~3 min: model, team and player results for the newest season
 python site/scripts/export_data.py    # checks everything, then writes site/public/data/
+```
+
+The Spanish league section has its own scripts and export. Run these only when `acb/`
+changes (see [`acb/README.md`](../acb/README.md)):
+
+```bash
+python acb/fetch_data.py              # first time only: downloads the source data
+python acb/shot_model.py              # ~20 sec
+python acb/player_spoe.py
+python acb/team_winning.py
+python site/scripts/export_acb.py     # checks the text still holds, then writes acb.json
 ```
 
 - If only the paper's results changed, the last command is enough. If the enriched
@@ -82,6 +93,7 @@ include every season.
 |---|---|
 | Submitted paper | Model B results, team results and the published 12-season table |
 | Updated analysis | `same_season_spoe/` and `new_season/`, created after the paper was submitted |
+| Updated analysis, "Does it work in Spain?" | `acb/results/`. Different data and a simpler method, so don't mix it into the NBA charts |
 | League averages | Actual 2024–25 shooting results, not model output |
 
 Keep these labels when adding results, so the paper's numbers and later work don't
@@ -115,6 +127,7 @@ unclear. Have a Korean speaker review any changes.
 | Path | What it does |
 |---|---|
 | `scripts/export_data.py` | Turns results into the site's JSON and checks them |
+| `scripts/export_acb.py` | The same for the Spanish league section |
 | `src/data.ts` | Data types, loading and number formatting |
 | `src/i18n/` | English and Korean text, and the language button |
 | `src/components/charts.tsx` | Reusable charts |

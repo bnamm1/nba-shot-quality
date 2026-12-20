@@ -7,14 +7,14 @@ export const en = {
   pageTitle: 'Good Shots or Good Shooters?',
   nav: {
     skip: 'Skip to content', label: 'Sections', brand: 'Shot Quality',
-    model: 'The model', luck: 'Skill or luck', winning: 'Winning', paper: 'Inside the paper', limits: 'Limits',
+    model: 'The model', luck: 'Skill or luck', winning: 'Winning', paper: 'Inside the paper', spain: 'Spain', limits: 'Limits',
   },
   loading: 'Loading results…',
   loadError: (detail: string) => `The results didn’t load. ${detail}. Try refreshing the page.`,
   footer: {
     by: (author: string) => `By ${author}. `,
-    data: 'Play-by-play data:', code: 'Code:', repo: 'project repository',
-    disclaimer: 'Independent research. Not affiliated with or endorsed by the NBA.',
+    data: 'Play-by-play data:', spain: 'Spanish league data:', code: 'Code:', repo: 'project repository',
+    disclaimer: 'Independent research. Not affiliated with or endorsed by the NBA, Liga ACB or SkillCorner.',
   },
 
   source: { paper: 'Submitted paper', updated: 'Updated analysis', league: 'League averages' },
@@ -204,6 +204,56 @@ export const en = {
       expected: 'Expected wins', actual: 'Actual', fg: 'Field-goal-only wins',
       created: 'Created / shot', allowed: 'Allowed / shot', own: 'Own SPOE', opp: 'Opp. SPOE',
     },
+  },
+
+  spain: {
+    kicker: 'Beyond the NBA', title: 'Does it work in Spain?',
+    answer: (games: number) =>
+      `Mostly, from what we can see so far. A model that learned only from NBA shots ranked shots in Spain’s top league, Liga ACB, a little less well, and skill and luck mix in a similar way. It’s a first look: only ${games} games have data on individual shots.`,
+    model: {
+      title: 'An NBA model, tested on Spanish shots',
+      sub: (season: string) => `The model learned only from ${season} NBA shots. We then tested it on NBA games it hadn’t seen and on Spanish shots. It’s simpler than the paper’s model: it knows only where each shot was taken and what type it was.`,
+      nba: 'NBA, new games', spain: 'Spain', predicted: 'Predicted to go in', actual: 'Went in',
+      note: (games: number, lo: string, hi: string) => `With only ${games} Spanish games, the AUC is uncertain (95% range: ${lo} to ${hi}).`,
+    },
+    luck: {
+      title: 'Skill and luck look similar',
+      sub: 'How much of the difference between players’ SPOE looks like skill instead of luck, with 95% ranges.',
+      spain: 'Spain', matched: 'NBA, matched', full: 'NBA, all shots',
+      y: 'Share that looks like skill', chart: 'Share of player differences that looks like skill, in Spain and the NBA.',
+      players: (n: number, shots: number) => `${n} players, typically ${shots} shots each`,
+      note: 'Players in Spain take fewer shots in a season, which leaves more room for luck. “NBA, matched” cuts NBA players down to similar numbers of shots, so it’s the fairer comparison. These estimates come from one season and use only five shot zones, so they don’t match the NBA results above. Some of what looks like skill may be shot difficulty that the zones miss.',
+      group: 'Group', playersHead: 'Players',
+    },
+    teams: {
+      heading: 'Making shots set teams apart',
+      intro: 'Both charts use the same scale: points per 100 shots, compared with the league average. Teams got shots of similar value, but some made far more of them. Choose a dot to find that team in both charts.',
+      created: {
+        title: 'The shots teams created',
+        sub: (r: string, lo: string, hi: string) => `No clear link to wins (r = ${r}, 95% range: ${lo} to ${hi}).`,
+        x: 'Expected points per 100 shots vs. average', chart: 'Value of shots created against wins for 18 teams.',
+        head: 'Created / 100 shots',
+      },
+      made: {
+        title: 'How well they made them',
+        sub: (r: string, lo: string, hi: string) => `Teams that beat expectations tended to win more (r = ${r}, 95% range: ${lo} to ${hi}).`,
+        x: 'Points over expected per 100 shots', chart: 'Points over expected against wins for 18 teams.',
+        head: 'Over expected / 100 shots',
+      },
+      wins: (n: number) => `${n} wins`, per100: (v: string) => `${v} points per 100 shots`,
+      all: 'See all 18 teams',
+    },
+    cannot: (
+      <><strong>What’s missing?</strong> The season data covers offense only, so we can’t estimate expected wins as we
+        did for the NBA. Shots are valued by zone alone, so a team that gets more open shots doesn’t get credit for
+        creating them. And with one season, we can’t check whether players’ results carry over.</>
+    ),
+    credit: (
+      <>Shot data: <a href="https://github.com/SkillCorner/opendata-basketball">SkillCorner Open Data</a>, 2025–26.
+        Season totals cover 293 of 327 games. Wins: <a href="https://en.wikipedia.org/wiki/2025%E2%80%9326_ACB_season">Wikipedia</a> (CC BY-SA),
+        regular season.</>
+    ),
+    teamName: (_code: string, name: string) => name,
   },
 
   paper: {

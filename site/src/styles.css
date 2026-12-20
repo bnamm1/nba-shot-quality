@@ -102,6 +102,7 @@ h1 { font-size: clamp(38px, 5.2vw, 66px); line-height: 1.08; }
 .sub { max-width: 72ch; margin-top: 8px; color: var(--ink-2); font-size: 15px; }
 .note { max-width: 75ch; margin-top: 14px; color: var(--muted); font-size: 14px; }
 .aside { max-width: 70ch; margin-bottom: 24px; color: var(--ink-2); }
+.aside.spaced { margin-top: 24px; }
 .source { display: inline-block; flex: none; padding: 2px 8px; border: 1px solid var(--axis); border-radius: 4px; color: var(--ink-2); font: 500 12px/1.5 var(--text); white-space: nowrap; }
 .source.updated { border-style: dashed; }
 .warning { margin-bottom: 20px; padding: 14px 20px; border: 3px solid var(--orange); border-radius: var(--drawn); font-size: 16px; }

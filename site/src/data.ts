@@ -81,7 +81,25 @@ export interface PlayerSeason {
   twelve: number | null
 }
 
-export interface Dataset { site: SiteData; names: string[]; rows: PlayerSeason[] }
+export interface AcbTeam {
+  code: string; name: string; wins: number
+  /** Points per 100 shots, compared with the league average. */
+  created: number; made: number
+}
+
+interface AcbCheck { shots: number; auc: number; predicted: number; actual: number }
+interface AcbLuck { players: number; medianShots: number; share: number; lo: number; hi: number }
+
+/** Spanish league results, from acb/. Not comparable with the NBA team or player numbers. */
+export interface AcbData {
+  season: number; games: number
+  model: { nba: AcbCheck; acb: AcbCheck; acbRange: [number, number] }
+  luck: Record<'acb' | 'nbaMatched' | 'nbaAll', AcbLuck>
+  teams: AcbTeam[]
+  link: Record<'created' | 'made', { r: number; ci: [number, number] }>
+}
+
+export interface Dataset { site: SiteData; acb: AcbData; names: string[]; rows: PlayerSeason[] }
 
 type RawRow = [number, number, number, number, number, number, number, number, -1 | 0 | 1, number | null, number | null]
 
@@ -101,9 +119,10 @@ function uniqueNames(names: string[], rows: RawRow[]): string[] {
 }
 
 export async function loadData(): Promise<Dataset> {
-  const [site, raw] = await Promise.all([
+  const [site, raw, acb] = await Promise.all([
     getJson<SiteData>('site.json'),
     getJson<{ players: string[]; rows: RawRow[] }>('players.json'),
+    getJson<AcbData>('acb.json'),
   ])
   const names = uniqueNames(raw.players, raw.rows)
   const rows = raw.rows.map(
@@ -112,7 +131,7 @@ export async function loadData(): Promise<Dataset> {
     }),
   )
   site.labelDrift.forEach((d) => { d.season = d.season.replace('-', '–') })
-  return { site, names, rows }
+  return { site, acb, names, rows }
 }
 
 /** Seasons with shot values and team results, newest first. */

@@ -1,0 +1,6 @@
+value,label,shots,median_defender_feet,fg_pct
+2,borderline,154,2.837,0.721
+2,likely_contested,591,2.944,0.475
+2,likely_open,64,3.882,0.5
+3,likely_contested,173,4.656,0.341
+3,likely_open,331,6.073,0.344

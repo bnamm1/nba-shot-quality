@@ -7,9 +7,10 @@ import { Luck } from './components/Luck'
 import { Model } from './components/Model'
 import { Overview } from './components/Overview'
 import { Paper } from './components/Paper'
+import { Spain } from './components/Spain'
 import { Winning } from './components/Winning'
 
-const NAV = ['model', 'luck', 'winning', 'paper', 'limits'] as const
+const NAV = ['model', 'luck', 'winning', 'paper', 'spain', 'limits'] as const
 
 export function App() {
   const t = useText()
@@ -45,6 +46,7 @@ export function App() {
             <Luck data={data} />
             <Winning site={data.site} />
             <Paper data={data} />
+            <Spain acb={data.acb} />
             <section id="limits" aria-labelledby="limits-title">
               <header className="section-head">
                 <p className="kicker">{t.limits.kicker}</p>
@@ -61,6 +63,7 @@ export function App() {
         <p>
           {SITE.author && t.footer.by(SITE.author)}
           {t.footer.data} <a href="https://github.com/shufinskiy/nba_data">shufinskiy/nba_data</a>.
+          {' '}{t.footer.spain} <a href="https://github.com/SkillCorner/opendata-basketball">SkillCorner Open Data</a>.
           {SITE.repoUrl && <> {t.footer.code} <a href={SITE.repoUrl}>{t.footer.repo}</a>.</>}
         </p>
         <p>{t.footer.disclaimer}</p>

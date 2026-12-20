@@ -14,3 +14,6 @@ catboost_info/
 # Raw play-by-play: download instructions in raw_data/README.md
 raw_data/*.csv
 raw_data/*.tar.xz
+
+# Spanish league source data: download with acb/fetch_data.py
+acb/data/

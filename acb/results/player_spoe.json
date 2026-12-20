@@ -1,0 +1,86 @@
+{
+  "acb": {
+    "players": 172,
+    "median_shots": 173.0,
+    "skill_share": 0.46848816494048845,
+    "skill_share_ci": [
+      0.33696101599902406,
+      0.5597911046384982
+    ],
+    "skill_spread_per_100": 8.758688296239768,
+    "skill_spread_ci": [
+      6.642042437441051,
+      10.542810125967819
+    ],
+    "above": 14,
+    "below": 11,
+    "not distinguishable": 147
+  },
+  "acb_same_result_all_methods": {
+    "above": 9,
+    "below": 10
+  },
+  "nba_same_method": {
+    "2024": {
+      "players": 415,
+      "median_shots": 455.0,
+      "skill_share": 0.5827853945090639,
+      "skill_share_ci": [
+        0.5026746803836329,
+        0.6426454886467016
+      ],
+      "skill_spread_per_100": 7.881815639389257,
+      "skill_spread_ci": [
+        6.771881661901232,
+        8.92134828308974
+      ],
+      "above": 52,
+      "below": 55,
+      "not distinguishable": 308
+    },
+    "2025": {
+      "players": 427,
+      "median_shots": 438.0,
+      "skill_share": 0.6121698127626493,
+      "skill_share_ci": [
+        0.5440980790620997,
+        0.6681947811410243
+      ],
+      "skill_spread_per_100": 8.36354262523147,
+      "skill_spread_ci": [
+        7.240342730127095,
+        9.470090873310351
+      ],
+      "above": 44,
+      "below": 58,
+      "not distinguishable": 325
+    }
+  },
+  "nba_2025_at_acb_shot_counts": {
+    "players": 427,
+    "median_shots": 162.0,
+    "skill_share": 0.3904158145223247,
+    "skill_share_ci": [
+      0.2907692358894391,
+      0.4690768612155804
+    ],
+    "skill_spread_per_100": 7.544744202740882,
+    "skill_spread_ci": [
+      6.040015514899633,
+      8.867126612679014
+    ],
+    "above": 30,
+    "below": 32,
+    "not distinguishable": 365
+  },
+  "nba_year_to_year": {
+    "players": 260,
+    "min_shots": 200,
+    "r": 0.5908084662560139
+  },
+  "agreement_with_other_baselines": {
+    "contested x shot value": 0.9316805121750608,
+    "shot type (makes)": 0.9503064092809257
+  },
+  "share_of_attempts_in_five_zones": 0.969102527018854
+}
