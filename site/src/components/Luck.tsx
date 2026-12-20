@@ -52,8 +52,8 @@ export function Luck({ data }: { data: Dataset }) {
   }
   const pick = (i: number) => { setPlayer(i); setQuery(names[i]) }
 
-  const all = site.updated.all
-  const shown = recent ? site.updated.from_2017 : all
+  const { all, from_2017 } = site.updated.latest
+  const shown = recent ? from_2017 : all
   const link = shown.tiers[tier]
   const maxShots = Math.ceil((Math.max(...inSeason.map((r) => r.shots)) + 20) / 200) * 200
   const limit = Math.ceil(Math.max(...inSeason.map((r) => Math.abs(per100(r, r.spoe)))) / 10) * 10
@@ -62,6 +62,14 @@ export function Luck({ data }: { data: Dataset }) {
   const low = Math.floor(Math.min(0, ...career.map((r) => per100(r, r.lo))) / 20) * 20
   const high = Math.ceil(Math.max(20, ...career.map((r) => per100(r, r.hi))) / 20) * 20
   const careerTicks = Array.from({ length: (high - low) / 20 + 1 }, (_, i) => low + i * 20)
+  const { links, groups } = site.newSeason.players
+  const carried = links.find((x) => x.min_shots === 200) ?? links[0]
+  const seasonsCompared = [seasonLabel(site.paperSeason), seasonLabel(site.latestSeason)] as const
+  const carryGroups = [groups.above, groups['not distinguishable'], groups.below]
+  const carryRows = [
+    [t.carry.players, 'n_before'], [t.carry.returned(seasonsCompared[1]), 'n_returned'],
+    [t.carry.positive, 'positive_after'], [t.above, 'above_after'], [t.below, 'below_after'],
+  ] as const
   const range = (r: PlayerSeason) => t.to(signed(r.lo, 0), signed(r.hi, 0))
 
   return (
@@ -188,6 +196,20 @@ export function Luck({ data }: { data: Dataset }) {
           </TableView>
         </Card>
       </div>
+
+      <Card title={t.carry.title(seasonsCompared[1])} source="updated"
+        sub={t.carry.sub(seasonsCompared[0], seasonsCompared[1], carried.min_shots, carried.r.toFixed(2), t.to(carried.ci_lo.toFixed(2), carried.ci_hi.toFixed(2)))}>
+        <div className="table-scroll fit" tabIndex={0} role="region" aria-label={t.carry.title(seasonsCompared[1])}>
+          <table>
+            <thead><tr><th>{t.carry.result(seasonsCompared[0])}</th><th className="num">{t.above}</th>
+              <th className="num">{t.unclearShort}</th><th className="num">{t.below}</th></tr></thead>
+            <tbody>{carryRows.map(([name, key]) => (
+              <tr key={key}><td>{name}</td>{carryGroups.map((g, i) => <td className="num" key={i}>{g[key]}</td>)}</tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <p className="note">{t.carry.note(seasonsCompared[1], minShots)}</p>
+      </Card>
     </Section>
   )
 }

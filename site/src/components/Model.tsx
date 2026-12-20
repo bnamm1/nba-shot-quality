@@ -1,5 +1,5 @@
 import type { SiteData } from '../data'
-import { pct } from '../data'
+import { pct, seasonLabel } from '../data'
 import { useText } from '../i18n'
 import { Bars, Scatter, TableView } from './charts'
 import { Card, Section, Stat } from './ui'
@@ -12,6 +12,15 @@ export function Model({ site }: { site: SiteData }) {
   const names: Record<string, string> = t.names
   const m = site.model
   const folds = m.yearToYear.map((f) => f.auc)
+  const { paper_held_out: before, new_season: after } = site.newSeason.model
+  const [oldSeason, newSeason] = [seasonLabel(site.paperSeason), seasonLabel(site.latestSeason)]
+  const checks: [string, string, string][] = [
+    [t.fresh.shots, before.n_shots.toLocaleString(), after.n_shots.toLocaleString()],
+    [t.fresh.auc, before.auc.toFixed(3), after.auc.toFixed(3)],
+    [t.correct, pct(before.accuracy, 1), pct(after.accuracy, 1)],
+    [t.alwaysMiss, pct(before.always_miss, 1), pct(after.always_miss, 1)],
+    [t.calibration, t.pts((before.calibration_mae * 100).toFixed(1)), t.pts((after.calibration_mae * 100).toFixed(1))],
+  ]
   return (
     <Section id="model" kicker={all.kicker(1)} title={all.questions[0]} answer={t.answer}>
       <div className="stats">
@@ -49,6 +58,14 @@ export function Model({ site }: { site: SiteData }) {
           </TableView>
         </Card>
       </div>
+      <Card title={t.fresh.title} source="updated" sub={t.fresh.sub(oldSeason, newSeason, after.n_shots.toLocaleString())}>
+        <div className="table-scroll fit" tabIndex={0} role="region" aria-label={t.fresh.title}>
+          <table>
+            <thead><tr><th>{t.fresh.check}</th><th className="num">{t.fresh.before(oldSeason)}</th><th className="num">{t.fresh.after(newSeason)}</th></tr></thead>
+            <tbody>{checks.map(([name, a, b]) => <tr key={name}><td>{name}</td><td className="num">{a}</td><td className="num">{b}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </Card>
       <p className="aside">{t.tracking(Math.min(...folds).toFixed(3), Math.max(...folds).toFixed(3))}</p>
     </Section>
   )

@@ -14,16 +14,21 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+from seasons import (ALL_SEASONS, LATEST_SEASON, PAPER_SEASON, PAPER_SEASONS,  # noqa: E402
+                     drop_team_heaves, season_label)
+
 OUT = REPO / "site" / "public" / "data"
 NEW = REPO / "same_season_spoe"
+NEW_SEASON = REPO / "new_season"
 NOTEBOOK = REPO / "NBA_Shot_Quality_Modeling_XGB_CatBoost_NO_PRIOR.ipynb"
-LATEST = 2024
 
 TEAMS = {
     "ATL": "Atlanta", "BOS": "Boston", "BKN": "Brooklyn", "CHA": "Charlotte",
@@ -70,7 +75,8 @@ def export_players() -> dict:
     ps = pd.read_csv(NEW / "player_season_spoe.csv")
     check(not ps.duplicated(["season_year", "personId"]).any(), "split player")
     check(ps["playerName"].notna().all(), "missing player name")
-    check(ps["season_year"].nunique() == 12, "expected 12 seasons")
+    check(sorted(ps["season_year"].unique()) == list(ALL_SEASONS),
+          "player results don't cover every season; rerun same_season_spoe.py")
 
     twelve = season_rows(pd.read_csv(REPO / "spoe_analysis/player_season_spoe.csv"))
     paper = (pd.read_csv(REPO / "player_points_vs_expected_insample_no_prior.csv")
@@ -88,7 +94,7 @@ def export_players() -> dict:
         t = twelve.get((x.season_year, x.personId))
         t_spoe = t["spoe"] if t and t["n"] == x.n_shots else None
         p_spoe = None
-        if x.season_year == LATEST:
+        if x.season_year == PAPER_SEASON:
             p = paper.get(x.personId)
             p_spoe = p["spoe"] if p and p["n"] == x.n_shots else None
             matched += p_spoe is not None and t_spoe is not None
@@ -96,7 +102,7 @@ def export_players() -> dict:
                      int(x.actual), r(x.expected), r(x.spoe), r(x.ci_lo),
                      r(x.ci_hi), sig[x.significant], r(p_spoe), r(t_spoe)])
 
-    n_latest = int((ps["season_year"] == LATEST).sum())
+    n_paper = int((ps["season_year"] == PAPER_SEASON).sum())
     check(matched >= 400, f"only {matched} players match across all three methods")
 
     out = {"columns": ["player", "season", "shots", "actual", "expected", "spoe",
@@ -104,23 +110,26 @@ def export_players() -> dict:
            "players": people.tolist(), "rows": rows}
     (OUT / "players.json").write_text(
         json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    return {"matched": int(matched), "latest": n_latest}
+    return {"matched": int(matched), "total": n_paper}
 
 
-def export_teams() -> list[dict]:
+def paper_teams() -> pd.DataFrame:
+    """The paper's published team results, plus shot counts."""
     t = pd.read_csv(REPO / "season_standings_no_prior.csv").set_index("teamTricode")
+    g = pd.read_csv(REPO / "team_game_points_no_prior.csv")
+    total = g.groupby("gameId")["shots"].transform("sum")
+    g["opp_shots"] = total - g["shots"]
+    check((g.groupby("gameId").size() == 2).all(), "each game needs two teams")
+    return t.join(g.groupby("teamTricode")[["shots", "opp_shots"]].sum())
+
+
+def export_teams(t: pd.DataFrame) -> list[dict]:
     check(set(t.index) == set(TEAMS), "team list does not match")
     check(int(t["wins_actual"].sum()) == 1230, "actual wins must total 1,230")
     check(abs(t["fg_only_wins"].sum() - 1230) < 1e-6, "FG-only wins must total 1,230")
 
-    g = pd.read_csv(REPO / "team_game_points_no_prior.csv")
-    total = g.groupby("gameId")["shots"].transform("sum")
-    g["opp_shots"] = total - g["shots"]
-    shots = g.groupby("teamTricode")[["shots", "opp_shots"]].sum()
-    check((g.groupby("gameId").size() == 2).all(), "each game needs two teams")
-
-    t["off_pps"] = t["pts_scored_exp"] / shots["shots"]
-    t["def_pps"] = t["pts_allowed_exp"] / shots["opp_shots"]
+    t = t.assign(off_pps=t["pts_scored_exp"] / t["shots"],
+                 def_pps=t["pts_allowed_exp"] / t["opp_shots"])
     ranks = {
         "offTotalRank": t["pts_scored_exp"].rank(ascending=False),
         "offPpsRank": t["off_pps"].rank(ascending=False),
@@ -139,8 +148,36 @@ def export_teams() -> list[dict]:
     } for c, x in t.iterrows()]
 
 
-def check_examples(teams: list[dict]) -> None:
-    """The reasons shown on the example buttons in Winning.tsx must stay true."""
+def team_fit(teams: list[dict]) -> dict:
+    t = pd.DataFrame(teams)
+    corr = float(t["expWins"].corr(t["wins"]))
+    return {"r": r(corr, 3), "r2": r(corr ** 2, 3),
+            "mae": r((t["expWins"] - t["wins"]).abs().mean())}
+
+
+def pick_examples(teams: list[dict]) -> list[list[str]]:
+    """Choose up to five different teams for a season straight from its results."""
+    t = pd.DataFrame(teams).set_index("code")
+    gap = t["wins"] - t["expWins"]
+    over = gap.idxmax() if gap.idxmax() != gap.abs().idxmax() else gap.idxmin()
+    ranked = [
+        ("gap", gap.abs().sort_values(ascending=False)),
+        ("over" if over == gap.idxmax() else "under",
+         gap.sort_values(ascending=over != gap.idxmax())),
+        ("shooting", t["ownSpoe"].sort_values(ascending=False)),
+        ("defense", t["expAgainst"].sort_values()),
+        ("closest", gap.abs().sort_values()),
+    ]
+    # Only use a team that really ranks first. If it's already shown, skip that reason.
+    picks: list[list[str]] = []
+    for why, order in ranked:
+        if order.index[0] not in [c for c, _ in picks]:
+            picks.append([order.index[0], why])
+    return picks
+
+
+def paper_examples(teams: list[dict]) -> list[list[str]]:
+    """Hand-picked examples from the paper's season. Each reason must stay true."""
     t = pd.DataFrame(teams).set_index("code")
     gap = t["wins"] - t["expWins"]
     check(gap.abs().idxmax() == "TOR", "Toronto no longer has the biggest gap")
@@ -149,13 +186,36 @@ def check_examples(teams: list[dict]) -> None:
     check(t["ownSpoe"].idxmax() == "PHX", "Phoenix no longer shoots best vs. expected")
     check(gap.idxmax() == "LAL", "the Lakers no longer have the most wins above expected")
     check(abs(gap["OKC"]) <= 1.5, "Oklahoma City is no longer a close match")
+    return [["TOR", "gap"], ["ORL", "defenseDriven"], ["PHX", "shooting"],
+            ["LAL", "over"], ["OKC", "close"]]
 
 
-def export_zones() -> list[dict]:
-    """League averages by area, 2024-25: real results, not model output."""
-    d = pd.read_csv(REPO / f"enriched_data/nbastatsv3_{LATEST}_enriched_shots.csv",
+def check_new_findings(new: dict) -> None:
+    """The site's text describes these findings in words, so each must stay true."""
+    before, after = new["model"]["paper_held_out"], new["model"]["new_season"]
+    check(abs(before["auc"] - after["auc"]) < 0.01
+          and abs(before["accuracy"] - after["accuracy"]) < 0.01
+          and abs(before["calibration_mae"] - after["calibration_mae"]) < 0.01,
+          "the paper's model no longer works about as well on the new season")
+    link = next(x for x in new["players"]["links"] if x["min_shots"] == 200)
+    above, below = new["players"]["groups"]["above"], new["players"]["groups"]["below"]
+    check(link["ci_lo"] > 0 and above["positive_after"] > above["n_returned"] / 2
+          and below["positive_after"] < below["n_returned"] / 2,
+          "player results no longer often carry over to the new season")
+    # Rough 95% ranges for two correlations from 30 teams each. They must overlap
+    # for the site to say the difference could be chance.
+    fits = [new["team_fit"][k]["r"] for k in ("paper_season_same_method", "new_season")]
+    ranges = [np.tanh(np.arctanh(x) + np.array([-1.96, 1.96]) / np.sqrt(27)) for x in fits]
+    check(max(x[0] for x in ranges) < min(x[1] for x in ranges),
+          "the team results now differ by more than chance would suggest; update the text")
+
+
+def export_zones(year: int) -> list[dict]:
+    """League averages by area: real results, not model output."""
+    d = pd.read_csv(REPO / f"enriched_data/nbastatsv3_{year}_enriched_shots.csv",
                     usecols=["xLegacy", "yLegacy", "shotDistance", "shotValue",
-                             "shotResult"])
+                             "shotResult", "clock"])
+    d = drop_team_heaves(d, year)
     made = d["shotResult"].str.lower().eq("made")
     two = d["shotValue"].eq(2)
     corner = ~two & d["xLegacy"].abs().ge(220) & d["yLegacy"].le(50)
@@ -229,22 +289,36 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     summary = json.loads((NEW / "summary.json").read_text())
     gap = json.loads((NEW / "gap_test.json").read_text())
-    drift = pd.read_csv(NEW / "label_drift.csv")
-    check(len(drift) == 12, "label drift needs 12 seasons")
+    new = json.loads((NEW_SEASON / "summary.json").read_text())
+    check(new["season"] == LATEST_SEASON and new["paper_season"] == PAPER_SEASON,
+          "new_season/ is out of date; rerun new_season_results.py")
+    check_new_findings(new)
 
-    teams = export_teams()
-    check_examples(teams)
-    df = pd.DataFrame(teams)
-    corr = float(df["expWins"].corr(df["wins"]))
-    check(round(corr, 2) == 0.65, f"team correlation is {corr:.3f}, expected 0.65")
+    # The label chart explains the paper's 12-season method, so it stops there.
+    drift = pd.read_csv(NEW / "label_drift.csv")
+    check(len(drift) == len(ALL_SEASONS), "label drift doesn't cover every season")
+    drift = drift[drift["season"].isin([season_label(y) for y in PAPER_SEASONS])]
+    check(len(drift) == 12, "the paper's label drift needs 12 seasons")
+
+    teams = export_teams(paper_teams())
+    fit = team_fit(teams)
+    check(round(fit["r"], 2) == 0.65, f"paper team correlation is {fit['r']}, not 0.65")
+    new_teams = export_teams(pd.read_csv(NEW_SEASON / "teams.csv").set_index("teamTricode"))
 
     site = {
+        "paperSeason": PAPER_SEASON,
+        "latestSeason": LATEST_SEASON,
         "coverage": export_players(),
         "model": export_model(),
-        "zones": export_zones(),
-        "teams": teams,
-        "teamFit": {"r": r(corr, 3), "r2": r(corr ** 2, 3),
-                    "mae": r((df["expWins"] - df["wins"]).abs().mean())},
+        "seasons": {
+            str(PAPER_SEASON): {
+                "source": "paper", "zones": export_zones(PAPER_SEASON), "teams": teams,
+                "teamFit": fit, "examples": paper_examples(teams)},
+            str(LATEST_SEASON): {
+                "source": "updated", "zones": export_zones(LATEST_SEASON), "teams": new_teams,
+                "teamFit": team_fit(new_teams), "examples": pick_examples(new_teams)},
+        },
+        "newSeason": {k: new[k] for k in ("model", "team_fit", "players")},
         "updated": summary,
         "paperLuck": export_paper_luck(),
         "gap": gap,

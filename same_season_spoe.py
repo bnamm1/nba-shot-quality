@@ -44,10 +44,10 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 import spoe_analysis as base
+from seasons import ALL_SEASONS, PAPER_SEASON, TEAM_HEAVES_FROM, drop_team_heaves
 
 REPO = Path(__file__).resolve().parent
 OUT_DIR = REPO / "same_season_spoe"
-SEASONS = range(2013, 2025)
 MIN_SHOTS = 100
 N_FOLDS = 5
 TIERS = (100, 200, 400, 600, 800)
@@ -117,10 +117,18 @@ def label_drift(df: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     t0 = time.time()
     OUT_DIR.mkdir(exist_ok=True)
-    df = base.load_all(SEASONS)
+    base.READ_COLS = [*base.READ_COLS, "clock"]  # needed by the team-heave rule
+    df = base.load_all(ALL_SEASONS)
+    for yr in ALL_SEASONS:
+        if yr >= TEAM_HEAVES_FROM:
+            season = df["season_year"].eq(yr)
+            kept = drop_team_heaves(df[season], yr)
+            print(f"  {base.season_label(yr)}: left out {season.sum() - len(kept)} "
+                  "shots affected by the team-heave rule")
+            df = pd.concat([df[~season], kept], ignore_index=True)
 
     # One name per personId, so name spellings can never split a player.
-    names = (pd.read_csv(REPO / "nba_players_2013_2025.csv")
+    names = (pd.read_csv(REPO / "player_names.csv")
              .set_index("personId")["playerFullName"])
     missing = set(df["personId"]) - set(names.index)
     fallback = df.groupby("personId")["playerName"].last()
@@ -145,19 +153,30 @@ def main() -> None:
 
     label_drift(df).to_csv(OUT_DIR / "label_drift.csv", index=False)
 
+    # "all" and "from_2017" stop at the paper's last season, so they can be compared
+    # with the paper. "latest" adds every season since.
+    in_paper = ps[ps["season_year"] <= PAPER_SEASON]
     summary = {
         "method": {
             "n_inputs": len(base.NUMERIC + base.BINARY + base.CATEGORICAL),
             "n_folds": N_FOLDS, "min_shots": MIN_SHOTS,
-            "n_shots": len(df), "caution_before": CAUTION_BEFORE,
+            "n_shots": int(df["season_year"].le(PAPER_SEASON).sum()),
+            "caution_before": CAUTION_BEFORE,
         },
         "auc_by_season": auc,
-        "all": summarize(ps),
-        "from_2017": summarize(ps[~ps["caution"]]),
+        "all": summarize(in_paper),
+        "from_2017": summarize(in_paper[~in_paper["caution"]]),
+        "latest": {
+            "n_shots": len(df), "n_seasons": len(ALL_SEASONS),
+            "all": summarize(ps),
+            "from_2017": summarize(ps[~ps["caution"]]),
+        },
     }
     (OUT_DIR / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    for k in ("all", "from_2017"):
-        s = summary[k]
+    for k, s in (("paper seasons", summary["all"]),
+                 ("paper seasons, 2017+", summary["from_2017"]),
+                 ("all seasons", summary["latest"]["all"]),
+                 ("all seasons, 2017+", summary["latest"]["from_2017"])):
         print(f"{k}: n={s['n_player_seasons']} reliability={s['reliability']:.3f} "
               f"r>=200={s['tiers'][1]['r']:.3f}")
     print(f"done in {time.time() - t0:.0f}s -> {OUT_DIR}")

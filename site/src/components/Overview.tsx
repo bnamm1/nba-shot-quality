@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { SiteData, ZoneKey } from '../data'
-import { pct } from '../data'
+import { fullSeasons, pct, seasonLabel } from '../data'
 import { useText } from '../i18n'
 import { textWidth } from './charts'
 import { Source } from './ui'
@@ -36,7 +36,9 @@ function Route({ to, bend }: { to: Point; bend: Point }) {
 export function Overview({ site }: { site: SiteData }) {
   const t = useText()
   const [key, setKey] = useState<ZoneKey>('above3')
-  const zone = site.zones.find((z) => z.key === key) ?? site.zones[0]
+  const [season, setSeason] = useState(site.latestSeason)
+  const { zones } = site.seasons[season]
+  const zone = zones.find((z) => z.key === key) ?? zones[0]
   const play = PLAYS[zone.key]
 
   return (
@@ -44,7 +46,7 @@ export function Overview({ site }: { site: SiteData }) {
       <div className="play">
         <div className="play-copy">
           <h1 id="top-title">{t.overview.title}</h1>
-          <p className="lede">{t.overview.lede(site.updated.method.n_shots)}</p>
+          <p className="lede">{t.overview.lede(site.updated.latest.n_shots)}</p>
         </div>
 
         {/* The buttons below do the same job for keyboards and screen readers. */}
@@ -62,7 +64,7 @@ export function Overview({ site }: { site: SiteData }) {
           ))}
           <Route to={play.to} bend={play.bend} />
           <circle className="shooter" cx={START[0]} cy={START[1]} r="13" />
-          {site.zones.map((z) => {
+          {zones.map((z) => {
             const [x, y] = PLAYS[z.key].at
             const label = `${t.zones[z.key].court} ${z.pps.toFixed(2)}`
             return (
@@ -79,8 +81,15 @@ export function Overview({ site }: { site: SiteData }) {
             <h2 id="picker-title">{t.overview.pick}</h2>
             <Source kind="league" />
           </div>
+          <div className="filters">
+            <label>{t.luck.season}
+              <select value={season} onChange={(e) => setSeason(Number(e.target.value))}>
+                {fullSeasons(site).map((s) => <option key={s} value={s}>{seasonLabel(s)}</option>)}
+              </select>
+            </label>
+          </div>
           <div className="chips" role="group" aria-labelledby="picker-title">
-            {site.zones.map((z) => (
+            {zones.map((z) => (
               <button key={z.key} type="button" aria-pressed={z.key === key} onClick={() => setKey(z.key)}>{t.zones[z.key].name}</button>
             ))}
           </div>
@@ -89,7 +98,8 @@ export function Overview({ site }: { site: SiteData }) {
             <span>{t.overview.perShot}<br />{t.overview.worth(zone.value, pct(zone.fg, 1))}</span>
           </p>
           <p className="note">
-            {t.overview.note}{zone.key === 'above3' && t.overview.heaves}
+            {t.overview.note(seasonLabel(season))}
+            {zone.key === 'above3' && (season === site.paperSeason ? t.overview.heaves : t.overview.heavesOut)}
           </p>
         </div>
       </div>

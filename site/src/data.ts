@@ -18,8 +18,41 @@ export interface LuckSummary {
   reliability: number; tiers: Tier[]
 }
 
+/** Why a team is worth a look. The text for each is in i18n/. */
+export type ExampleKey =
+  | 'gap' | 'over' | 'under' | 'shooting' | 'defense' | 'defenseDriven' | 'close' | 'closest'
+
+/** One season's shot values and team results. Only the paper's season comes from the paper. */
+export interface SeasonData {
+  source: 'paper' | 'updated'
+  zones: Zone[]
+  teams: Team[]
+  teamFit: { r: number; r2: number; mae: number }
+  examples: [string, ExampleKey][]
+}
+
+export interface ModelCheck {
+  n_shots: number; auc: number; accuracy: number; always_miss: number
+  calibration_mae: number; mean_predicted: number; mean_actual: number
+}
+
+export interface Carryover {
+  links: { min_shots: number; n_players: number; r: number; ci_lo: number; ci_hi: number }[]
+  groups: Record<'above' | 'below' | 'not distinguishable', {
+    n_before: number; n_returned: number; positive_after: number; above_after: number; below_after: number
+  }>
+}
+
 export interface SiteData {
-  coverage: { matched: number; latest: number }
+  paperSeason: number
+  latestSeason: number
+  seasons: Record<string, SeasonData>
+  newSeason: {
+    model: { paper_held_out: ModelCheck; new_season: ModelCheck }
+    team_fit: Record<'new_season' | 'paper_season_same_method', { season: string; r: number; r2: number; mae: number }>
+    players: Carryover
+  }
+  coverage: { matched: number; total: number }
   model: {
     auc: number; accuracy: number; alwaysMiss: number; testShots: number
     calibrationMae: number; calibration: [number, number][]
@@ -27,13 +60,12 @@ export interface SiteData {
     models: { name: string; auc: number }[]
     yearToYear: { fold: string; auc: number }[]
   }
-  zones: Zone[]
-  teams: Team[]
-  teamFit: { r: number; r2: number; mae: number }
+  /** `all` and `from_2017` stop at the paper's season, for comparing with it. `latest` has every season. */
   updated: {
     method: { n_inputs: number; n_folds: number; min_shots: number; n_shots: number; caution_before: number }
     all: LuckSummary
     from_2017: LuckSummary
+    latest: { n_shots: number; n_seasons: number; all: LuckSummary; from_2017: LuckSummary }
   }
   paperLuck: { n: number; reliability: number; notDistinguishable: number; tiers: { min: number; r: number }[] }
   gap: { n_players: number; steps: { key: 'overlap' | 'inputs' | 'seasons'; mean_abs_change: number }[]; total_mean_abs_change: number }
@@ -82,6 +114,9 @@ export async function loadData(): Promise<Dataset> {
   site.labelDrift.forEach((d) => { d.season = d.season.replace('-', '–') })
   return { site, names, rows }
 }
+
+/** Seasons with shot values and team results, newest first. */
+export const fullSeasons = (site: SiteData) => Object.keys(site.seasons).map(Number).sort((a, b) => b - a)
 
 export const seasonLabel = (y: number) => `${y}–${String(y + 1).slice(-2)}`
 

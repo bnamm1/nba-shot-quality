@@ -85,7 +85,7 @@ function Comparison({ data }: { data: Dataset }) {
   const text = useText()
   const t = text.paper.compare
   const short = (key: Method) => text.paper.methods[key].short
-  const latest = Math.max(...data.rows.map((r) => r.season))
+  const paperSeason = data.site.paperSeason // this section always explains the paper
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'paper', desc: true })
   const [all, setAll] = useState(false)
@@ -93,7 +93,7 @@ function Comparison({ data }: { data: Dataset }) {
   const sorted = useMemo(() => {
     const q = plain(query)
     return data.rows
-      .filter((r) => r.season === latest && plain(r.name).includes(q))
+      .filter((r) => r.season === paperSeason && plain(r.name).includes(q))
       .sort((a, b) => {
         const x = a[sort.key]
         const y = b[sort.key]
@@ -101,7 +101,7 @@ function Comparison({ data }: { data: Dataset }) {
         const order = typeof x === 'string' ? x.localeCompare(String(y)) : x - Number(y)
         return sort.desc ? -order : order
       })
-  }, [data.rows, latest, query, sort])
+  }, [data.rows, paperSeason, query, sort])
   const shown = all ? sorted : sorted.slice(0, 10)
 
   const header = (key: SortKey, label: string, tone?: string) => {
@@ -118,11 +118,11 @@ function Comparison({ data }: { data: Dataset }) {
   return (
     <>
       <div className="filters">
-        <label>{t.find(seasonLabel(latest))}
+        <label>{t.find(seasonLabel(paperSeason))}
           <input type="search" value={query} placeholder={t.placeholder} onChange={(e) => setQuery(e.target.value)} />
         </label>
       </div>
-      <Card title={t.title(seasonLabel(latest))} sub={t.sub}>
+      <Card title={t.title(seasonLabel(paperSeason))} sub={t.sub}>
         <Legend items={METHODS.map((m) => ({ tone: m.tone, text: short(m.key) }))} />
         {sorted.length > 0 ? <MethodDots rows={sorted.slice(0, 10)} /> : <p role="status">{t.none(query)}</p>}
         {sorted.length > 0 && (
@@ -144,7 +144,7 @@ function Comparison({ data }: { data: Dataset }) {
           <button type="button" className="more" onClick={() => setAll(!all)}>{all ? t.less : t.more(sorted.length)}</button>
         )}
         <p className="note">
-          {t.note(data.site.coverage.matched, data.site.coverage.latest)}
+          {t.note(data.site.coverage.matched, data.site.coverage.total)}
         </p>
       </Card>
     </>
@@ -160,8 +160,8 @@ export function Paper({ data }: { data: Dataset }) {
   const last = labelDrift[labelDrift.length - 1]
   const seasonStep = gap.steps.find((s) => s.key === 'seasons')!.mean_abs_change
   const overlap = gap.steps.find((s) => s.key === 'overlap')!.mean_abs_change
-  const latest = Math.max(...data.rows.map((r) => r.season))
-  const shai = data.rows.find((r) => r.season === latest && r.name === 'Shai Gilgeous-Alexander')
+  const paperSeason = data.site.paperSeason // this section always explains the paper
+  const shai = data.rows.find((r) => r.season === paperSeason && r.name === 'Shai Gilgeous-Alexander')
   const shaiGap = shai && shai.twelve !== null ? shai.spoe - shai.twelve : 0
   const at200 = (tiers: { min_shots: number; r: number }[]) => tiers.find((x) => x.min_shots === 200)!.r.toFixed(3)
   const rows: [string, string, string, string][] = [
