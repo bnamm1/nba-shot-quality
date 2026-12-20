@@ -1,0 +1,8 @@
+model,auc,auc_lo,auc_hi,log_loss,brier,mean_predicted,mean_actual
+NBA model: location,0.6221,0.5987,0.6424,0.671,0.2386,0.4589,0.4547
+NBA model: location + shot type,0.6246,0.5967,0.6502,0.6626,0.2348,0.4556,0.4547
+NBA model: location + shot type + shot clock,0.6277,0.602,0.6512,0.6612,0.2341,0.4546,0.4547
+"NBA model, rescaled on ACB",0.6184,0.5889,0.6469,0.6646,0.2358,0.4551,0.4547
+NBA model + defender distance,0.6407,0.6209,0.6618,0.6511,0.2299,0.4552,0.4547
+ACB only: location + shot type,0.6169,0.6032,0.6352,0.6577,0.2326,0.4549,0.4547
+SkillCorner shotQuality,0.7077,0.6955,0.7199,0.6142,0.2135,0.443,0.4547

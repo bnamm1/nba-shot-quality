@@ -8,19 +8,25 @@ const TEAMS: Record<string, string> = {
   POR: '포틀랜드', SAC: '새크라멘토', SAS: '샌안토니오', TOR: '토론토', UTA: '유타', WAS: '워싱턴',
 }
 
+const ACB_TEAMS: Record<string, string> = {
+  GIR: '지로나', BUR: '부르고스', COV: '그라나다', BRE: '브레오간', HIO: '예이다', VBC: '발렌시아',
+  BKN: '바스코니아', DGC: '그란카나리아', BAX: '만레사', CAZ: '사라고사', MBA: '안도라', LLT: '테네리페',
+  UCM: '무르시아', SBB: '빌바오', JOV: '호벤투트', RMB: '레알 마드리드', UNI: '말라가', BAR: '바르셀로나',
+}
+
 /** Korean text. Player names stay in English so they match the search box. */
 export const ko: Messages = {
   pageTitle: '좋은 슛일까, 좋은 슈터일까?',
   nav: {
     skip: '본문으로 바로 가기', label: '주요 메뉴', brand: 'Shot Quality',
-    model: '예측 모델', luck: '실력과 운', winning: '승리', paper: '논문 살펴보기', limits: '한계',
+    model: '예측 모델', luck: '실력과 운', winning: '승리', paper: '논문 살펴보기', spain: '스페인', limits: '한계',
   },
   loading: '결과를 불러오는 중입니다…',
   loadError: (detail) => `결과를 불러오지 못했습니다. 페이지를 새로고침해 주세요. (${detail})`,
   footer: {
     by: (author) => `제작: ${author}. `,
-    data: '경기 기록 데이터:', code: '코드:', repo: '프로젝트 저장소',
-    disclaimer: '독립적으로 진행한 연구이며, NBA와 제휴하거나 NBA의 승인을 받지 않았습니다.',
+    data: '경기 기록 데이터:', spain: '스페인 리그 데이터:', code: '코드:', repo: '프로젝트 저장소',
+    disclaimer: '독립적으로 진행한 연구이며, NBA, 리가 ACB, SkillCorner와 제휴하거나 이들의 승인을 받지 않았습니다.',
   },
 
   source: { paper: '제출한 논문', updated: '추가 분석', league: '리그 평균' },
@@ -210,6 +216,56 @@ export const ko: Messages = {
       expected: '기대 승수', actual: '실제 승수', fg: '필드골 득점만으로 계산한 승수',
       created: '우리 팀 슛 1개당', allowed: '상대 팀 슛 1개당', own: '우리 팀 SPOE', opp: '상대 팀 SPOE',
     },
+  },
+
+  spain: {
+    kicker: 'NBA를 넘어', title: '스페인 리그에서도 통할까요?',
+    answer: (games) =>
+      `지금까지의 결과로는 대체로 그렇습니다. NBA 슛으로만 학습한 모델은 스페인 1부 리그인 리가 ACB에서 성공한 슛과 실패한 슛을 구별하는 능력이 조금 떨어졌습니다. 실력과 운이 섞인 정도는 NBA와 비슷했습니다. 다만 슛 하나하나의 데이터가 있는 경기는 ${games}경기뿐이므로, 아직은 첫 시도입니다.`,
+    model: {
+      title: 'NBA 모델을 스페인 리그의 슛으로 시험하기',
+      sub: (season) => `모델은 ${season} 시즌 NBA 슛으로만 학습했습니다. 그런 다음 학습에 쓰지 않은 NBA 경기와 스페인 리그의 슛으로 시험했습니다. 슛의 위치와 종류만 사용하므로 논문의 모델보다 단순합니다.`,
+      nba: 'NBA(새로운 경기)', spain: '스페인', predicted: '예측한 성공률', actual: '실제 성공률',
+      note: (games, lo, hi) => `스페인 리그는 ${games}경기뿐이므로 AUC가 정확하지 않을 수 있습니다(95% 구간: ${lo} ~ ${hi}).`,
+    },
+    luck: {
+      title: '실력과 운의 비중은 비슷합니다',
+      sub: '선수 간 SPOE 차이 중 운이 아닌 실력으로 보이는 비율과 95% 구간입니다.',
+      spain: '스페인', matched: 'NBA(슛 수 맞춤)', full: 'NBA(전체 슛)',
+      y: '실력으로 보이는 비율', chart: '스페인 리그와 NBA에서 선수 간 차이 중 실력으로 보이는 비율을 비교한 그래프입니다.',
+      players: (n, shots) => `선수 ${n}명, 1인당 슛 약 ${shots}개(중앙값)`,
+      note: '스페인 리그 선수들은 한 시즌에 던지는 슛이 더 적어 운의 영향을 더 크게 받습니다. ‘슛 수 맞춤’은 NBA 선수들의 슛 수를 스페인 리그와 비슷하게 줄인 결과이므로 더 공정하게 비교할 수 있습니다. 이 추정치는 한 시즌의 데이터와 다섯 개의 슛 구역만 사용했기 때문에 위의 NBA 결과와 다릅니다. 실력처럼 보이는 차이 중 일부는 구역만으로는 알 수 없는 슛의 난이도 때문일 수 있습니다.',
+      group: '그룹', playersHead: '선수 수',
+    },
+    teams: {
+      heading: '팀의 차이는 슛을 넣은 결과에서 나타났습니다',
+      intro: '두 그래프는 같은 눈금을 사용하며, 슛 100개당 점수를 리그 평균과 비교합니다. 팀들이 만든 슛 기회의 가치는 비슷했지만, 슛을 넣은 결과는 크게 달랐습니다. 점을 선택하면 두 그래프에서 같은 팀을 볼 수 있습니다.',
+      created: {
+        title: '팀이 만든 슛 기회',
+        sub: (r, lo, hi) => `승수와 뚜렷한 관계가 없습니다(r = ${r}, 95% 구간: ${lo} ~ ${hi}).`,
+        x: '평균 대비 슛 100개당 기대 득점', chart: '18개 팀이 만든 슛 기회의 가치와 승수를 비교한 그래프입니다.',
+        head: '슛 기회(100개당)',
+      },
+      made: {
+        title: '슛을 넣은 결과',
+        sub: (r, lo, hi) => `기대보다 많이 득점한 팀이 더 많이 이기는 경향이 있었습니다(r = ${r}, 95% 구간: ${lo} ~ ${hi}).`,
+        x: '슛 100개당 기대 대비 득점', chart: '18개 팀의 기대 대비 득점과 승수를 비교한 그래프입니다.',
+        head: '기대 대비 득점(100개당)',
+      },
+      wins: (n) => `${n}승`, per100: (v) => `슛 100개당 ${v}점`,
+      all: '18개 팀 모두 보기',
+    },
+    cannot: (
+      <><strong>무엇이 빠져 있을까요?</strong> 시즌 데이터에는 공격 기록만 있어 NBA처럼 기대 승수를 계산할 수 없습니다.
+        또한 슛의 가치를 구역만으로 계산하므로, 수비가 없는 좋은 기회를 많이 만든 팀도 그 점을 인정받지 못합니다.
+        한 시즌의 데이터만 있어 선수들의 결과가 다음 시즌에도 이어지는지도 확인할 수 없습니다.</>
+    ),
+    credit: (
+      <>슛 데이터: <a href="https://github.com/SkillCorner/opendata-basketball">SkillCorner Open Data</a>, 2025–26 시즌.
+        시즌 합계는 327경기 중 293경기를 포함합니다. 승수: <a href="https://en.wikipedia.org/wiki/2025%E2%80%9326_ACB_season">Wikipedia</a>(CC BY-SA),
+        정규 시즌 기준.</>
+    ),
+    teamName: (code, name) => ACB_TEAMS[code] ?? name,
   },
 
   paper: {

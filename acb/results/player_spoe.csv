@@ -1,0 +1,173 @@
+player_id,player_name,team_name,shots,actual,expected,se,spoe,spoe_per_100,se_per_100,result,spoe_per_100_shrunk,same_result_all_methods
+59163,Kevin Punter,BC Barcelona,283,343,281.88,20.56,61.12,21.6,7.26,above,13.02,True
+59110,Danko Brankovic,Leche Rio Breogan,242,326,275.62,16.48,50.38,20.82,6.81,above,13.18,True
+35222,Devin Robinson,Casademont Zaragoza,310,370,320.21,18.16,49.79,16.06,5.86,above,11.26,False
+59122,Marcelinho Huertas,Lenovo Tenerife,320,347,297.7,19.51,49.3,15.41,6.1,above,10.55,False
+35787,Wes VanBeck,Lenovo Tenerife,109,160,115.24,13.9,44.76,41.06,12.75,above,13.53,True
+29142,Devontae Cacok,CB UCAM Murcia,193,262,217.28,13.52,44.72,23.17,7.0,above,14.34,True
+59118,Giorgi Shermadini,Lenovo Tenerife,182,258,217.67,12.98,40.33,22.16,7.13,above,13.54,True
+58771,Mihajlo Andric,Leche Rio Breogan,173,223,183.98,17.12,39.02,22.56,9.89,above,10.22,True
+59170,Artem Pustovyi,BC MoraBanc Andorra,192,257,218.56,13.58,38.44,20.02,7.07,above,12.33,True
+31700,Martinas Geben,Basquet Girona,225,295,256.69,16.53,38.31,17.03,7.35,above,10.22,True
+59156,Pierre Pelos,Dreamland Gran Canaria,213,271,233.29,17.24,37.71,17.7,8.09,above,9.8,True
+59180,Alex Reyes,BAXI Manresa,286,333,301.04,22.16,31.96,11.17,7.75,not distinguishable,6.51,False
+58696,Jan Vesely,BC Barcelona,120,148,117.59,11.56,30.41,25.34,9.63,above,11.77,False
+24597,Mamadi Diakite,Bitci Baskonia,184,239,209.1,15.63,29.9,16.25,8.49,not distinguishable,8.64,False
+59141,Jaime Pradilla,Valencia BC,195,254,225.08,15.83,28.92,14.83,8.12,not distinguishable,8.23,False
+59113,Aaron Doornekamp,Lenovo Tenerife,132,170,141.11,16.0,28.89,21.89,12.12,not distinguishable,7.86,False
+28410,Francisco Alonso,Leche Rio Breogan,305,350,321.28,21.9,28.72,9.42,7.18,not distinguishable,5.85,False
+59175,Gabriele Procida,Real Madrid,116,158,129.97,13.81,28.03,24.16,11.91,above,8.83,False
+34909,Kobi Simmons,Bitci Baskonia,195,246,218.01,16.41,27.99,14.36,8.42,not distinguishable,7.73,False
+11247,Kameron Milton Allante Taylor,Valencia BC,191,233,205.29,16.01,27.71,14.51,8.38,not distinguishable,7.83,False
+15394,David Dejulius,CB UCAM Murcia,406,448,420.76,23.85,27.24,6.71,5.88,not distinguishable,4.8,False
+22847,Yves Pons,BC MoraBanc Andorra,159,198,171.29,16.77,26.71,16.8,10.55,not distinguishable,7.18,False
+34992,Timothe Luwawu-Cabarrot,Bitci Baskonia,360,419,393.17,23.63,25.83,7.17,6.56,not distinguishable,4.79,False
+58436,Derek Ryan Needham,Basquet Girona,270,306,280.53,21.05,25.47,9.43,7.8,not distinguishable,5.5,False
+34854,Patty Mills,Lenovo Tenerife,114,142,117.06,13.51,24.94,21.88,11.85,not distinguishable,8.08,False
+22740,Nathan Reuvers,Valencia BC,191,234,209.55,16.53,24.45,12.8,8.66,not distinguishable,6.74,False
+18522,Myles Cale,BC Barcelona,126,165,140.56,13.98,24.44,19.4,11.09,not distinguishable,7.78,False
+35028,Matt Thomas,Coviran Granada,139,165,140.84,15.13,24.16,17.38,10.88,not distinguishable,7.16,False
+30735,Cameron Hunt,Club Joventut Badalona,344,395,371.15,22.13,23.85,6.93,6.43,not distinguishable,4.69,False
+35326,James Webb,Malaga,198,242,219.58,16.94,22.42,11.32,8.55,not distinguishable,6.06,False
+24504,Jonah Radebaugh,CB UCAM Murcia,167,201,178.97,16.78,22.03,13.19,10.05,not distinguishable,6.01,False
+59301,Babatunde Olumuyiwa,Coviran Granada,116,160,138.81,10.37,21.19,18.26,8.94,above,9.22,False
+28155,Martin Krampelj,Bilbao Basket,166,207,185.84,15.05,21.16,12.75,9.07,not distinguishable,6.43,False
+59127,Aleksander Balcerowski,Malaga,188,243,222.13,13.81,20.87,11.1,7.34,not distinguishable,6.74,False
+34962,Willy Hernangomez,BC Barcelona,156,204,184.15,12.13,19.85,12.73,7.77,not distinguishable,7.36,False
+59147,Tryggvi Hlinason,Bilbao Basket,175,236,216.46,12.64,19.54,11.17,7.22,not distinguishable,6.87,False
+31476,Gyorgy Goloman,ICG Forca Lleida,101,136,116.81,10.36,19.19,19.0,10.26,not distinguishable,8.33,False
+59213,Kendrick Perry,Malaga,273,301,282.11,20.21,18.89,6.92,7.4,not distinguishable,4.26,False
+59161,Juan Ignacio Marcos,BC Barcelona,105,132,113.97,12.84,18.03,17.18,12.22,not distinguishable,6.19,False
+59196,Atouman Diagne,ICG Forca Lleida,107,152,134.01,9.85,17.99,16.82,9.21,not distinguishable,8.28,False
+18363,Jermaine Samuels,San Pablo Burgos,226,268,250.21,16.72,17.79,7.87,7.4,not distinguishable,4.82,False
+24949,Markus Howard,Bitci Baskonia,123,147,129.39,14.52,17.61,14.32,11.8,not distinguishable,5.43,False
+59162,Dario Brizuela,BC Barcelona,205,233,215.55,18.3,17.45,8.51,8.93,not distinguishable,4.45,False
+59164,Joel Parra Lopez,BC Barcelona,180,214,196.72,15.96,17.28,9.6,8.87,not distinguishable,5.01,False
+24280,Keandre Cook,Leche Rio Breogan,211,243,225.74,17.86,17.26,8.18,8.47,not distinguishable,4.49,False
+59123,Alberto Diaz,Malaga,108,126,109.83,13.4,16.17,14.97,12.41,not distinguishable,5.34,False
+35726,David Kramer,Real Madrid,125,154,138.31,14.05,15.69,12.55,11.24,not distinguishable,5.08,False
+35125,Mario Hezonja,Real Madrid,329,367,351.4,21.94,15.6,4.74,6.67,not distinguishable,3.2,False
+59203,Nicolas Laprovittola,BC Barcelona,102,126,110.71,12.68,15.29,14.99,12.43,not distinguishable,5.33,False
+59099,Ludvig Hakanson,Club Joventut Badalona,198,221,206.24,17.98,14.76,7.45,9.08,not distinguishable,3.87,False
+59374,Kyle Kuric,BC MoraBanc Andorra,228,243,229.16,18.48,13.84,6.07,8.1,not distinguishable,3.52,False
+59102,Michael Ruzic,Club Joventut Badalona,128,157,143.3,12.39,13.7,10.7,9.68,not distinguishable,5.12,False
+59195,John Shurna,ICG Forca Lleida,126,149,135.78,14.65,13.22,10.49,11.62,not distinguishable,4.15,False
+58524,Will Clyburn,BC Barcelona,169,195,182.56,16.05,12.44,7.36,9.5,not distinguishable,3.68,False
+15369,Sir'Jabari Rice,BC MoraBanc Andorra,107,125,112.89,12.06,12.11,11.32,11.27,not distinguishable,4.6,False
+59178,Pierre Oriola,BAXI Manresa,118,146,134.58,12.2,11.42,9.68,10.34,not distinguishable,4.36,False
+59114,Tim Abromaitis,Lenovo Tenerife,124,150,138.68,14.05,11.32,9.13,11.33,not distinguishable,3.76,False
+59096,Ante Tomic,Club Joventut Badalona,209,234,222.68,14.37,11.32,5.41,6.88,not distinguishable,3.56,False
+19426,Kur Kuath,Dreamland Gran Canaria,118,148,137.44,10.57,10.56,8.95,8.95,not distinguishable,4.65,False
+34838,Trey Lyles,Real Madrid,192,214,203.64,16.37,10.36,5.4,8.53,not distinguishable,3.04,False
+22729,Chris Duarte,Malaga,205,230,219.73,17.8,10.27,5.01,8.68,not distinguishable,2.8,False
+59144,Jean Claudio Montero,Valencia BC,242,268,258.43,19.03,9.57,3.96,7.86,not distinguishable,2.43,False
+35009,Tomas Satoransky,BC Barcelona,111,125,115.82,12.74,9.18,8.27,11.48,not distinguishable,3.39,False
+28390,Mark Hughes,Basquet Girona,217,239,230.09,18.96,8.91,4.11,8.74,not distinguishable,2.33,False
+59177,Simon Birgander,Club Joventut Badalona,147,170,161.23,11.84,8.77,5.97,8.06,not distinguishable,3.48,False
+35386,Matthew Costello,Valencia BC,160,188,179.43,16.21,8.57,5.36,10.13,not distinguishable,2.6,False
+59036,Howard Sant-Roos,CB UCAM Murcia,135,159,150.82,13.2,8.18,6.06,9.78,not distinguishable,3.0,False
+59193,Oriol Pauli,ICG Forca Lleida,217,247,239.15,17.27,7.85,3.62,7.96,not distinguishable,2.23,False
+59120,Bruno Fitipaldo,Lenovo Tenerife,174,188,180.42,17.72,7.58,4.36,10.19,not distinguishable,2.16,False
+59198,Mikel Sanz,ICG Forca Lleida,116,140,132.67,13.07,7.33,6.32,11.27,not distinguishable,2.72,False
+22895,Jhivvan Jameel Jackson Melendez,San Pablo Burgos,213,225,218.22,18.09,6.78,3.19,8.49,not distinguishable,1.9,False
+59179,Louis Olinde,BAXI Manresa,125,145,139.09,13.65,5.91,4.73,10.92,not distinguishable,2.18,False
+59115,Thomas Scrubb,Lenovo Tenerife,144,164,158.1,14.34,5.9,4.1,9.96,not distinguishable,2.09,False
+35096,Rodions Kurucs,Bitci Baskonia,154,174,168.36,14.94,5.64,3.66,9.7,not distinguishable,1.94,False
+59145,Sergio De Larrea,Valencia BC,154,171,165.67,15.08,5.33,3.46,9.8,not distinguishable,1.84,False
+59117,Rokas Giedraitis,Lenovo Tenerife,135,153,148.0,14.84,5.0,3.71,11.0,not distinguishable,1.77,False
+59215,Alberto Abalde,Real Madrid,114,124,119.88,13.31,4.12,3.62,11.67,not distinguishable,1.65,False
+58577,Amar Alibegovic,Coviran Granada,210,229,224.95,17.04,4.05,1.93,8.11,not distinguishable,1.29,False
+59134,Gonzalo Corbalan,San Pablo Burgos,339,377,373.46,21.78,3.54,1.04,6.42,not distinguishable,0.87,False
+59092,Toni Nakic,CB UCAM Murcia,130,144,140.56,15.3,3.44,2.64,11.77,not distinguishable,1.29,False
+59104,Dominik Mavra,Leche Rio Breogan,231,242,238.68,17.89,3.32,1.44,7.75,not distinguishable,1.04,False
+59107,Aleksandar Aranitovic,Leche Rio Breogan,191,206,202.73,17.24,3.27,1.71,9.03,not distinguishable,1.11,False
+19069,Nikola Maric,Basquet Girona,130,158,154.82,10.96,3.18,2.45,8.43,not distinguishable,1.53,False
+22724,Eugene Omoruyi,Bitci Baskonia,121,144,140.94,12.52,3.06,2.52,10.35,not distinguishable,1.37,False
+59116,Jaime Fernandez Bernabe,Lenovo Tenerife,237,252,250.52,18.49,1.48,0.63,7.8,not distinguishable,0.59,False
+35402,Nico Brussino,Dreamland Gran Canaria,241,261,259.76,19.8,1.24,0.52,8.21,not distinguishable,0.53,False
+59126,Emir Sulejmanovic,Malaga,139,159,158.12,13.59,0.88,0.64,9.78,not distinguishable,0.58,False
+59090,Emanuel Ion Cate,CB UCAM Murcia,130,150,149.64,10.98,0.36,0.28,8.45,not distinguishable,0.41,False
+28010,Chuma Okeke,Real Madrid,131,147,146.78,14.77,0.22,0.16,11.27,not distinguishable,0.4,False
+59129,Nihad Djedovic,Malaga,139,157,157.21,13.67,-0.21,-0.15,9.83,not distinguishable,0.24,False
+35821,Luke Petrasek,Bilbao Basket,177,194,194.48,16.73,-0.48,-0.27,9.45,not distinguishable,0.17,False
+59119,Francisco Guerra,Lenovo Tenerife,129,151,151.74,11.28,-0.74,-0.57,8.74,not distinguishable,-0.02,False
+15487,Omari Moore,Valencia BC,184,203,203.75,15.81,-0.75,-0.41,8.59,not distinguishable,0.06,False
+31587,Darius Thompson,Valencia BC,146,154,154.81,15.05,-0.81,-0.56,10.31,not distinguishable,0.08,False
+59199,Millan Jimenez Garrido,ICG Forca Lleida,110,116,118.15,13.07,-2.15,-1.96,11.88,not distinguishable,-0.34,False
+35056,Jabari Parker,Club Joventut Badalona,121,127,129.22,12.72,-2.22,-1.84,10.51,not distinguishable,-0.43,False
+59200,Tyson Perez,Malaga,111,123,125.31,11.91,-2.31,-2.08,10.73,not distinguishable,-0.51,False
+59205,Santiago Yusta,Casademont Zaragoza,318,343,345.61,21.29,-2.61,-0.82,6.69,not distinguishable,-0.32,False
+35554,Jassel Perez,Coviran Granada,179,196,198.76,16.1,-2.76,-1.54,8.99,not distinguishable,-0.47,False
+31539,Chimezie Metu,Dreamland Gran Canaria,105,104,107.55,12.1,-3.55,-3.38,11.53,not distinguishable,-0.89,False
+28032,Ethan Happ,San Pablo Burgos,226,255,258.88,14.67,-3.88,-1.72,6.49,not distinguishable,-0.92,False
+59190,Mindaugas Susinskas,Basquet Girona,158,163,167.31,16.16,-4.31,-2.73,10.23,not distinguishable,-0.84,False
+25271,Elias Valtonen,Coviran Granada,127,130,134.34,13.6,-4.34,-3.42,10.71,not distinguishable,-1.04,False
+59130,Dani Diez,San Pablo Burgos,135,140,145.21,14.74,-5.21,-3.86,10.92,not distinguishable,-1.18,False
+28336,Otis Livingston II,Basquet Girona,367,369,374.78,23.74,-5.78,-1.57,6.47,not distinguishable,-0.83,False
+24268,Trent Forrest,Bitci Baskonia,169,178,183.86,15.12,-5.86,-3.47,8.94,not distinguishable,-1.42,False
+25431,Andres Feliz Sarita,Real Madrid,145,160,166.32,13.9,-6.32,-4.36,9.58,not distinguishable,-1.69,False
+59206,Miguel Gonzalez,Casademont Zaragoza,111,113,119.78,13.35,-6.78,-6.11,12.02,not distinguishable,-1.76,False
+24056,Killian Tillie,Malaga,128,132,139.06,14.58,-7.06,-5.52,11.39,not distinguishable,-1.71,False
+15362,Michael Forrest,CB UCAM Murcia,289,299,306.39,21.59,-7.39,-2.56,7.47,not distinguishable,-1.25,False
+18791,Eli Brooks,BAXI Manresa,112,113,120.63,12.44,-7.63,-6.81,11.11,not distinguishable,-2.28,False
+59132,Luke Fischer,San Pablo Burgos,149,162,169.82,11.83,-7.82,-5.25,7.94,not distinguishable,-2.64,False
+59181,Marcis Steinbergs,BAXI Manresa,180,188,196.53,17.96,-8.53,-4.74,9.98,not distinguishable,-1.75,False
+15452,Chase Audige,Malaga,112,115,123.73,13.05,-8.73,-7.79,11.65,not distinguishable,-2.47,False
+59157,Mike Tobey,Dreamland Gran Canaria,197,212,221.06,15.76,-9.06,-4.6,8.0,not distinguishable,-2.26,False
+59135,Matteo Spagnolo,Bitci Baskonia,173,179,188.48,14.3,-9.48,-5.48,8.27,not distinguishable,-2.64,False
+31739,Trae Bell-Haynes,Casademont Zaragoza,198,214,223.49,16.17,-9.49,-4.79,8.17,not distinguishable,-2.31,False
+59137,Clement Frisch,Bitci Baskonia,115,115,124.54,13.61,-9.54,-8.29,11.83,not distinguishable,-2.58,False
+59183,Hugo Benitez,BAXI Manresa,128,123,132.62,12.14,-9.62,-7.51,9.48,not distinguishable,-3.16,False
+15347,Isaiah Wong,Dreamland Gran Canaria,305,317,326.78,19.93,-9.78,-3.21,6.54,not distinguishable,-1.87,False
+59100,Yannick Kraag,Club Joventut Badalona,150,157,167.3,15.15,-10.3,-6.87,10.1,not distinguishable,-2.64,False
+34982,Facundo Campazzo,Real Madrid,191,195,205.51,17.57,-10.51,-5.5,9.2,not distinguishable,-2.33,False
+24905,Harald Frey,Bilbao Basket,143,141,151.92,14.74,-10.92,-7.64,10.31,not distinguishable,-2.89,False
+59220,Jonathan Rousselle,Coviran Granada,176,178,189.59,16.19,-11.59,-6.58,9.2,not distinguishable,-2.85,False
+59192,Juan Fernandez,Basquet Girona,108,112,124.25,11.56,-12.25,-11.34,10.7,not distinguishable,-4.23,False
+59189,Josep Busquets,Basquet Girona,258,270,282.37,19.6,-12.37,-4.79,7.6,not distinguishable,-2.5,False
+59475,Stan Okoye,BC MoraBanc Andorra,162,165,177.72,16.41,-12.72,-7.85,10.13,not distinguishable,-3.05,False
+59151,Melwin Jan Pantzar,Bilbao Basket,222,229,242.24,16.85,-13.24,-5.97,7.59,not distinguishable,-3.17,False
+23056,Justin Jaworski,Bilbao Basket,335,333,346.32,23.1,-13.32,-3.98,6.9,not distinguishable,-2.25,False
+18503,Grant Golden,BAXI Manresa,100,92,105.51,9.81,-13.51,-13.51,9.81,not distinguishable,-5.69,False
+32336,Kassius Robertson,Dreamland Gran Canaria,127,120,134.41,13.81,-14.41,-11.35,10.87,not distinguishable,-4.14,False
+34919,Theo Maledon,Real Madrid,146,146,160.79,13.62,-14.79,-10.13,9.33,not distinguishable,-4.46,False
+34945,Raul Neto,San Pablo Burgos,221,226,241.95,16.88,-15.95,-7.22,7.64,not distinguishable,-3.86,False
+59160,Tornike Shengelia,BC Barcelona,201,215,231.22,15.33,-16.22,-8.07,7.63,not distinguishable,-4.36,False
+23002,Cameron Krutwig,ICG Forca Lleida,124,124,140.42,10.81,-16.42,-13.24,8.72,not distinguishable,-6.38,False
+59125,Jonathan Barreiro,Malaga,116,114,130.71,14.0,-16.71,-14.4,12.07,not distinguishable,-4.61,False
+59108,Bakary Dibba,Leche Rio Breogan,159,165,182.04,14.89,-17.04,-10.71,9.36,not distinguishable,-4.71,False
+59217,Luka Bozic,Coviran Granada,281,310,327.55,17.92,-17.55,-6.24,6.38,not distinguishable,-3.89,False
+58474,DeWayne Russell,Leche Rio Breogan,273,259,276.58,18.65,-17.58,-6.44,6.83,not distinguishable,-3.8,False
+59142,Brancou Badio,Valencia BC,217,214,231.58,18.98,-17.58,-8.1,8.75,not distinguishable,-3.79,False
+59194,Melvin Ejim,ICG Forca Lleida,277,291,308.59,18.64,-17.59,-6.35,6.73,not distinguishable,-3.79,False
+59140,Josep Puerto,Valencia BC,129,123,141.31,14.83,-18.31,-14.19,11.5,not distinguishable,-4.87,False
+35581,Aaron Best,BC MoraBanc Andorra,196,189,207.87,17.6,-18.87,-9.63,8.98,not distinguishable,-4.41,False
+59188,Sergi Martinez Costa,Basquet Girona,163,169,188.21,14.91,-19.21,-11.78,9.15,not distinguishable,-5.35,False
+34905,Henri Drell,Club Joventut Badalona,115,113,132.51,12.66,-19.51,-16.97,11.01,not distinguishable,-6.24,False
+59097,Adam Hanga,Club Joventut Badalona,166,161,180.52,16.08,-19.52,-11.76,9.69,not distinguishable,-4.99,False
+58880,Tyler Kalinosky,Malaga,177,164,184.79,17.1,-20.79,-11.75,9.66,not distinguishable,-5.0,False
+59091,Sander Raieste,CB UCAM Murcia,110,102,123.0,13.02,-21.0,-19.09,11.84,not distinguishable,-6.4,False
+59158,Ziga Samar,Dreamland Gran Canaria,135,123,144.92,13.47,-21.92,-16.24,9.98,not distinguishable,-6.76,False
+31224,Braian Angola-Rodas,Dreamland Gran Canaria,113,100,121.92,13.52,-21.92,-19.4,11.97,not distinguishable,-6.42,False
+34943,Ricky Rubio,Club Joventut Badalona,265,244,267.16,19.04,-23.16,-8.74,7.19,not distinguishable,-5.01,False
+59168,Ferran Bassas,BAXI Manresa / BC MoraBanc Andorra,213,199,223.18,18.78,-24.18,-11.35,8.82,not distinguishable,-5.37,False
+59105,Arturs Kurucs,Leche Rio Breogan,192,185,209.69,18.21,-24.69,-12.86,9.48,not distinguishable,-5.63,False
+59207,Marco Spissu,Casademont Zaragoza,160,148,172.74,15.89,-24.74,-15.46,9.93,not distinguishable,-6.46,False
+59184,Agustin Ubal,BAXI Manresa,198,189,215.05,16.32,-26.05,-13.16,8.24,not distinguishable,-6.72,False
+59208,Joaquin Nazar Rodriguez Olivera,Casademont Zaragoza,209,205,231.94,17.28,-26.94,-12.89,8.27,not distinguishable,-6.56,False
+29113,James Batemon,ICG Forca Lleida,313,314,341.47,21.53,-27.47,-8.78,6.88,not distinguishable,-5.22,False
+35376,Darrun Hilliard,Bilbao Basket,305,296,325.54,21.64,-29.54,-9.69,7.1,not distinguishable,-5.63,False
+58528,Torrian Corey Walden,ICG Forca Lleida,116,93,123.63,13.56,-30.63,-26.4,11.69,below,-9.14,True
+59218,Lluis Costa,Coviran Granada / Lenovo Tenerife,241,217,248.93,19.16,-31.93,-13.25,7.95,not distinguishable,-7.02,False
+59146,Margiris Normantas,Bilbao Basket,217,197,229.32,18.36,-32.32,-14.9,8.46,not distinguishable,-7.44,False
+35806,Retin Obasohan,BAXI Manresa,238,228,260.91,17.14,-32.91,-13.83,7.2,not distinguishable,-8.03,False
+11845,Justin McKoy,BC MoraBanc Andorra,170,145,179.9,16.5,-34.9,-20.53,9.7,below,-8.92,True
+59154,Andrew Albicy,Dreamland Gran Canaria,121,90,129.27,14.8,-39.27,-32.45,12.23,below,-10.64,True
+24684,Jon Axel Gudmundsson,San Pablo Burgos,124,98,138.04,13.79,-40.04,-32.29,11.12,below,-12.03,True
+59095,Dylan Ennis,CB UCAM Murcia,220,203,243.28,17.85,-40.28,-18.31,8.11,below,-9.6,False
+59187,Jose Ignacio Vildoza,Basquet Girona,177,144,184.39,17.42,-40.39,-22.82,9.84,below,-9.78,True
+59174,Sergio Llull,Real Madrid,211,185,226.3,18.69,-41.3,-19.57,8.86,below,-9.4,True
+59204,Bojan Dubljevic,Casademont Zaragoza,144,122,167.06,13.92,-45.06,-31.29,9.66,below,-13.81,True
+31457,Shannon Evans,BC MoraBanc Andorra,302,278,326.27,21.36,-48.27,-15.98,7.07,below,-9.46,True
+59197,Caleb Agada,ICG Forca Lleida,254,196,274.47,18.23,-78.47,-30.89,7.18,below,-18.27,True
+59133,Leonardo Simoes Meindl,San Pablo Burgos,306,258,337.98,20.48,-79.98,-26.14,6.69,below,-16.3,True
