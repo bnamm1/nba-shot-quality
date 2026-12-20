@@ -142,14 +142,15 @@ builds the site on every pull request that changes `site/` or the workflow. It
 doesn't download Git LFS data or rerun the data export, so run
 `export_data.py` yourself when results change.
 
-Merging doesn't publish the site. To publish:
+**Merging a change to `site/` into `main` publishes it**, usually within a few minutes.
+Check the text in both languages before merging. Other merges don't publish anything.
 
-1. One time only: in the repo's **Settings > Pages**, set **Source** to **GitHub Actions**.
-2. Go to **Actions > Site > Run workflow**, choose `main` and run it. On any other
-   branch, it builds the site but doesn't publish it.
+To publish by hand, go to **Actions > Site > Run workflow**, choose `main` and run it.
+On any other branch, it builds the site but doesn't publish it. In the repo's
+**Settings > Pages**, keep **Source** set to **GitHub Actions**.
 
 The site is published at https://bnamm1.github.io/nba-shot-quality/. To undo a bad
-update, revert it on `main` and run the workflow again.
+update, revert it on `main`, which publishes the earlier version.
 
 `index.html` asks search engines not to list the site. Remove that line when people
 should be able to find it through search. It doesn't make the site private.
